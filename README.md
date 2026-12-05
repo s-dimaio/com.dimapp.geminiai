@@ -12,9 +12,9 @@ This Homey app bridges your smart home with Google's Generative AI models (`@goo
 - **Smart Home Assistant (MCP Engine)**: Autonomous function calling powered by the Model Context Protocol (MCP). Gemini discovers resources, queries device status, and executes actions across your smart home.
 - **Multi-Role Model Routing**: Dedicated model assignment for each operational role:
   - **Conversational AI (`chat`)**: Fast, lightweight models (e.g. `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`) for general questions, condition cards, and vision analysis.
-  - **Basic Smart Home (`shGeneric`)**: High-efficiency model for querying and controlling smart home devices (defaults to `gemini-3.8-flash`).
-  - **Automation & Flows (`shFlow`)**: Advanced reasoning model specialized in designing, creating, and modifying Homey Standard and Advanced Flows (defaults to `gemini-3.8-flash`, with support up to `gemini-4-argon`).
-  - **Image Generation (`image`)**: Model dedicated to generating images (`gemini-3.1-flash-image`).
+  - **Basic Smart Home (`shGeneric`)**: High-efficiency model for querying and controlling smart home devices (defaults to `gemini-3.8-flash`, with full Gemini 4 family support).
+  - **Automation & Flows (`shFlow`)**: Advanced reasoning model specialized in designing, creating, and modifying Homey Standard and Advanced Flows (defaults to `gemini-3.8-flash`, with support for `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-neon`, and `gemini-4-carbon`).
+  - **Image Generation (`image`)**: Model dedicated to generating images (`gemini-nano-banana-2.1`).
 - **Google Gemini Interactions API & Native Context Caching**: Fully migrated to Google's next-generation `interactions.create` API. Static system instructions and MCP tool schemas (~20,000 tokens) are cached directly in Google GenAI server-side memory, reducing latency and prompt token costs by up to 88% across multi-turn sessions.
 - **Standard & Advanced Flow Management**: Natural language creation, modification, connection, deletion, and rollback restoration of both Standard and visual DAG Advanced Flows, complete with automatic spatial auto-layout computation.
 - **Intelligent Structured Condition Cards**: Three boolean condition cards (`Ask Gemini`, `Ask Gemini with Image`, `Ask Gemini using Smart Home`) backed by native JSON schemas with multi-language guardrails that reliably evaluate polar conditions while cleanly rejecting open-ended questions.
@@ -133,22 +133,32 @@ When executing smart home requests, Gemini autonomously selects from 15 canonica
 | `discover_resources` | Discovers devices, user-installed apps, or system managers with query, zone, and class filtering. |
 | `get_home_summary` | Summary of device counts, status by class/zone (e.g. lights on, doors locked), and offline device list. |
 | `manage_schedule` | Creates, lists, or cancels future command timers (`create`, `list`, `cancel`). |
-| `discover_flows` | Discovers and filters existing Standard and Advanced Flows by name, folder, type, or state. |
-| `discover_flow_details` | Inspects the internal node structure, triggers, conditions, and action arguments of a Flow. |
-| `manage_flow` | Creates, updates, deletes, or restores Standard Homey Flows (with 2-hour backup protection). |
-| `manage_advanced_flow` | Designs, connects, updates, deletes, or restores Advanced Flows with automatic DAG layout computation. |
+| `discover_flows` | Discovers and filters existing Standard and Advanced Flows by name, folder name/path, type, state, or health, returning `triggerable` and `[AI:DESC]` summaries. |
+| `discover_flow_details` | Inspects the internal node structure, graph connections, triggers, conditions, actions, sticky notes, and `[AI:*]` directives of a Flow. |
+| `manage_flow` | Creates, updates, duplicates, deletes, or restores Standard Homey Flows (with folder placement and 2-hour backup protection). |
+| `manage_advanced_flow` | Designs, connects, updates, duplicates, deletes, or restores Advanced Flows with smart DAG + note auto-layout and `[AI:LOCK]`/`[AI:NO-DELETE]` guard-rails. |
 | `discover_flow_cards` | Lists available action, trigger, or condition cards for a specific device, app, or system manager. |
-| `run_action_card` | Executes device-specific action cards with arguments and returns output tokens / images. |
+| `run_action_card` | Executes device, app, or system manager action cards with arguments and returns output tokens / images. |
 | `get_device_image` | Retrieves the current image or webcam snapshot from a camera device. |
 | `get_device_logs` | Fetches historical data, averages, and time-series sensor trends across configurable resolutions. |
 | `manage_device_firmware` | Scans for available firmware updates across all devices and installs OTA updates on Matter nodes. |
 | `trigger_flow` | Triggers a Homey Flow by name via the HomeyScript execution proxy. |
 
+### 📝 AI Sticky Notes & Directives (Advanced Flows)
+
+Gemini reads all sticky notes (`type: "note"`) inside your Advanced Flows. You can place special prefixes inside a note on the Homey Web App canvas to guide or protect the assistant:
+
+- **`[AI:LOCK]`**: Deterministically blocks Gemini from modifying or deleting that Advanced Flow (`update` and `delete` are rejected by code).
+- **`[AI:NO-DELETE]`**: Allows updates, but deterministically blocks deletion of the Advanced Flow.
+- **`[AI:DESC] <summary>`**: Exposes a concise description directly in `discover_flows` so Gemini picks the right flow immediately.
+- **`[AI:RULE] <constraint>`**: Instructs Gemini on tuning rules or constraints to follow when modifying that flow.
+- **`[AI:AUDIT]` / `[AI]`**: Optional AI-generated notes (controlled via the *Auto-Document Advanced Flows* toggle in Settings, disabled by default).
+
 ---
 
 ## 📦 Technical Stack & Architecture
 
-- **AI SDK**: `@google/genai` (^2.30.0 - Google Gemini Interactions API)
+- **AI SDK**: `@google/genai` (^3.6.1 - Google Gemini Interactions API `v1`)
 - **Homey API**: `homey-api` (^3.20.1 - Local API v3)
 - **Compiler**: `@vercel/ncc` (v0.38.4)
 - **Runtime**: Homey Pro Apps SDK v3 (Node.js)

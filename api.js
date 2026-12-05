@@ -314,7 +314,7 @@ ${body.text}`;
    * @public
    * @param {object} context
    * @param {import('homey')} context.homey
-   * @returns {Promise<{ success: boolean, defaultModels?: object, supportedModels?: string[], modelI18nKeys?: object, error?: string }>}
+   * @returns {Promise<{ success: boolean, defaultModels?: object, supportedModels?: string[], modelI18nKeys?: object, paidOnlyModels?: string[], error?: string }>}
    */
   async getModelsConfig({ homey }) {
     const modelConfig = homey.app?.modelConfig;
@@ -330,7 +330,8 @@ ${body.text}`;
       success: true,
       defaultModels: modelConfig.DEFAULT_MODELS,
       supportedModels: modelConfig.supportedModels || modelConfig.SUPPORTED_MODELS,
-      modelI18nKeys: modelConfig.modelI18nKeys || modelConfig.MODEL_I18N_KEYS
+      modelI18nKeys: modelConfig.modelI18nKeys || modelConfig.MODEL_I18N_KEYS,
+      paidOnlyModels: typeof modelConfig.getPaidOnlyModels === 'function' ? modelConfig.getPaidOnlyModels() : []
     };
   },
 

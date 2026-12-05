@@ -104,7 +104,7 @@ module.exports = class GeminiApp extends Homey.App {
         this._logManager.setDebugEnabled(isEnabled);
         return;
       }
-      if (key === 'gemini_api_key' || key === 'gemini_model' || key === 'gemini_model_chat' || key === 'gemini_model_sh_generic' || key === 'gemini_model_sh_flow' || key === 'gemini_custom_instructions' || key === 'gemini_enable_google_search' || key === 'gemini_include_hidden_grouped') {
+      if (key === 'gemini_api_key' || key === 'gemini_model' || key === 'gemini_model_chat' || key === 'gemini_model_sh_generic' || key === 'gemini_model_sh_flow' || key === 'gemini_custom_instructions' || key === 'gemini_enable_google_search' || key === 'gemini_include_hidden_grouped' || key === 'gemini_auto_document_flows') {
         this.log(`[onInit] Setting ${key} changed, re-initializing GeminiClient`);
         this.initializeGeminiClient();
       }
@@ -151,6 +151,7 @@ module.exports = class GeminiApp extends Homey.App {
     const chatModel = ModelConfig.resolveModel('chat', storedChat);
     const customInstructions = this.homey.settings.get('gemini_custom_instructions');
     const enableGoogleSearch = this.homey.settings.get('gemini_enable_google_search') !== false;
+    const autoDocumentFlows = this.homey.settings.get('gemini_auto_document_flows') === true;
 
     if (!apiKey) {
       this.log('[initializeGeminiClient] API key not found in settings - app will function but Gemini flows will fail until API key is configured');
@@ -163,7 +164,8 @@ module.exports = class GeminiApp extends Homey.App {
       shFlowModel: shFlowModel,
       chatModel: chatModel,
       customInstructions: customInstructions,
-      enableGoogleSearch: enableGoogleSearch
+      enableGoogleSearch: enableGoogleSearch,
+      autoDocumentFlows: autoDocumentFlows
     });
     this.log(`[initializeGeminiClient] GeminiClient initialized successfully. Chat: ${chatModel}, Generic: ${shGenericModel}, Flow: ${shFlowModel}`);
   }

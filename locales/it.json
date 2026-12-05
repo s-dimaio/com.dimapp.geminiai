@@ -32,6 +32,7 @@
         },
         "api": {
             "title": "Configurazione",
+            "subtitle": "Configura la tua chiave API di Google Gemini, scegli i modelli AI per ciascuna attività e personalizza le opzioni dell'assistente.",
             "description": "Configura qui la tua Chiave API di Gemini.",
             "guide_link": "Come ottenere una Gemini API Key?",
             "key_label": "API Key",
@@ -43,18 +44,13 @@
             "model_sh_flow_label": "Gestione Flow e Automazioni",
             "model_sh_flow_help": "Utilizzato per la creazione e la modifica di Flow standard e advanced.",
             "models": {
-                "flash_lite": "Gemini 2.5 Flash-Lite",
-                "flash": "Gemini 2.5 Flash",
-                "pro": "Gemini 2.5 Pro",
-                "flash3_preview": "Gemini 3 Flash Preview",
                 "flash3_lite": "Gemini 3.1 Flash-Lite",
-                "pro3_preview": "Gemini 3.1 Pro Preview",
                 "flash35_lite": "Gemini 3.5 Flash-Lite",
-                "flash35": "Gemini 3.5 Flash",
-                "flash36": "Gemini 3.6 Flash",
-                "flash37": "Gemini 3.7 Flash",
                 "flash38": "Gemini 3.8 Flash",
-                "argon4": "Gemini 4 Argon"
+                "hydrogen4": "Gemini 4 Hydrogen",
+                "argon4": "Gemini 4 Argon",
+                "neon4": "Gemini 4 Neon",
+                "carbon4": "Gemini 4 Carbon"
             },
             "pool_size_label": "Numero Immagini Simultanee",
             "pool_size_help": "Numero di immagini pre-allocate per richieste simultanee 'Invia Prompt con Immagine'. Un numero elevato assorbe molta memoria con rischio di crash dell'app. Ogni modifica richiede il riavvio dell'app per avere effetto.",
@@ -66,11 +62,13 @@
             "enable_google_search_label": "Google Search Grounding",
             "enable_google_search_checkbox_text": "Abilita ricerche in tempo reale",
             "enable_google_search_help": "Consente a Gemini di effettuare ricerche sul Web in tempo reale per rispondere a domande generali (es. meteo, notizie).",
-            "enable_google_search_warning_gemini25": "Attenzione: uno o più modelli Smart Home selezionati appartengono alla famiglia Gemini 2.5. Questi modelli non supportano Google Search combinato con i comandi Smart Home. Google Search verrà disabilitato automaticamente solo per le richieste Smart Home.",
-            "warning_gemini25_apikey": "Attenzione: i modelli Gemini 2.5 sono in dismissione e potrebbero non essere disponibili sulle API Key create di recente.",
+            "warning_paid_tier_only": "Attenzione: il modello selezionato richiede una chiave API Google Gemini con fatturazione attiva (Paid Tier) e non funziona con il piano gratuito.",
             "include_hidden_grouped_label": "Dispositivi Nascosti e Raggruppati",
             "include_hidden_grouped_checkbox_text": "Includi dispositivi nascosti e membri di gruppi",
-            "include_hidden_grouped_help": "Consente a Gemini di vedere e controllare anche i dispositivi contrassegnati come nascosti o che fanno parte di un gruppo virtuale (di default disattivato)."
+            "include_hidden_grouped_help": "Consente a Gemini di vedere e controllare anche i dispositivi contrassegnati come nascosti o che fanno parte di un gruppo virtuale (di default disattivato).",
+            "auto_document_flows_label": "Note Automatiche negli Advanced Flow",
+            "auto_document_flows_checkbox_text": "Consenti a Gemini di aggiungere note ai Flow",
+            "auto_document_flows_help": "Quando attivo, Gemini aggiunge una breve nota esplicativa quando crea un nuovo Advanced Flow e la aggiorna se modifica quel flow."
         },
         "scheduled_commands": {
             "title": "Automazioni",
@@ -105,6 +103,7 @@
         "history": {
             "title": "Cronologia",
             "subtitle": "Imposta per quanto tempo Gemini deve ricordare i messaggi della sessione corrente. La cronologia viene cancellata automaticamente dopo questo periodo di inattività. \nATTENZIONE: una maggiore durata consuma più Token.",
+            "memory_section_title": "Memoria della Conversazione",
             "timeout_label": "Durata memoria (minuti)",
             "timeout_help": "Min: 10min - Max: 240min",
             "manual_clear_title": "Azzeramento Manuale",
@@ -142,6 +141,7 @@
         "prompt_library": {
             "title": "Libreria Prompt",
             "subtitle": "Crea, organizza e modifica prompt complessi in Markdown per i tuoi Flow. Usa l'Assistente AI per generare automaticamente prompt dettagliati su misura per la tua casa.",
+            "editor_subtitle": "Compila i campi qui sotto per creare o modificare un prompt riutilizzabile nei tuoi Flow, oppure usa l'assistente IA per generarlo automaticamente.",
             "btn_new": "+ Nuovo Prompt",
             "search_placeholder": "Cerca prompt per titolo...",
             "no_prompts": "Nessun prompt salvato nella libreria.",
@@ -186,8 +186,10 @@
         },
         "logs": {
             "title": "Log di Diagnostica",
+            "subtitle": "Attiva la registrazione diagnostica per salvare i log dettagliati dell'app in locale, utile per analizzare errori o condividere segnalazioni.",
             "legend_status": "Stato del Logging",
             "enable_label": "Abilita Log di Diagnostica",
+            "toggle_text": "Registra log di diagnostica su file",
             "enable_help": "Se abilitato, registra l'attività dell'app, l'esecuzione dei tool MCP e i passaggi di ragionamento dell'IA su file locali persistenti.",
             "legend_files": "File dei Log di Diagnostica",
             "btn_refresh": "Aggiorna",
@@ -207,6 +209,7 @@
         },
         "guide": {
             "title": "Guida alla configurazione",
+            "subtitle": "Segui questi semplici passaggi per generare gratuitamente la tua chiave API su Google AI Studio e collegare Gemini ad Homey.",
             "section_bot": "Configurazione App",
             "part1_title": "Ottieni la API Key",
             "step1": "Vai su Google AI Studio",
@@ -235,7 +238,7 @@
             "image_too_large": "Immagine troppo grande (max 5MB)",
             "fetch_image_failed": "Errore nel recupero dell'immagine del dispositivo",
             "not_answerable": "Gemini non può valutare questa condizione: __explanation__",
-            "model_not_available": "Il modello Gemini selezionato non è più disponibile o non è supportato per la tua chiave API. Seleziona un modello diverso nelle impostazioni dell'app (ad es. Gemini 3.5 Flash Lite o Gemini 3.1 Flash Lite).",
+            "model_not_available": "Il modello Gemini selezionato non è più disponibile o non è supportato per la tua chiave API. Seleziona un modello diverso nelle impostazioni dell'app (ad es. Gemini 3.5 Flash-Lite, Gemini 3.8 Flash o Gemini 4 Hydrogen).",
             "timeout": "La richiesta a Google Gemini è scaduta per timeout. Il modello ha impiegato troppo tempo per rispondere. Riprova con una richiesta più semplice o seleziona un altro modello nelle impostazioni dell'app.",
             "network_error": "Impossibile connettersi ai server di Google Gemini. Verifica la connessione internet e riprova.",
             "both_prompts_provided": "Non è possibile specificare contemporaneamente un prompt salvato e un prompt manuale. Compila solo uno dei due campi.",

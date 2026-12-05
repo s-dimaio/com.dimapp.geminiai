@@ -658,7 +658,7 @@
 
     /* Back Item Style */
     .back-item {
-      margin-bottom: 25px;
+      margin-bottom: 20px;
       border-color: var(--border-light);
       background-color: var(--bg-back-btn);
       justify-content: flex-start;
@@ -677,10 +677,10 @@
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.5;
-      text-align: justify;
+      text-align: left;
       white-space: pre-line;
-      margin-top: 10px;
-      margin-bottom: 15px;
+      margin-top: 8px;
+      margin-bottom: 20px;
     }
     /* Diagnostic Logs Styles */
     .setting-toggle-row {
@@ -969,18 +969,18 @@
 
     <!-- View 1: Settings -->
     <div id="view-settings" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
-      <form class="homey-form">
-        <!-- Main Header (Submenu Title) -->
-        <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-          <h1 class="homey-title" data-i18n="settings.api.title"></h1>
-        </header>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.api.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.api.subtitle"></p>
 
+      <form class="homey-form">
         <!-- Section 1: API Key -->
         <fieldset class="homey-form-fieldset">
           <legend class="homey-form-legend" data-i18n="settings.api.key_label"></legend>
@@ -1022,37 +1022,55 @@
             <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;"
               data-i18n="settings.api.model_sh_flow_help"></small>
           </div>
+          <small id="paidTierWarning" class="homey-form-help"
+            style="display:none; margin-top:10px; color: #b45309;"
+            data-i18n="settings.api.warning_paid_tier_only"></small>
         </fieldset>
 
         <!-- Section 3: Other Settings -->
         <fieldset class="homey-form-fieldset" style="margin-top: 20px;">
           <legend class="homey-form-legend" data-i18n="settings.api.other_settings_title"></legend>
 
-          <!-- Google Search Grounding checkbox -->
+          <!-- Google Search Grounding toggle -->
           <div class="homey-form-group">
-            <label class="homey-form-label" data-i18n="settings.api.enable_google_search_label"></label>
-            <label class="homey-form-checkbox" style="margin-top: 8px;">
-              <input class="homey-form-checkbox-input" id="enableGoogleSearch" type="checkbox" />
-              <span class="homey-form-checkbox-checkmark"></span>
+            <label class="homey-form-label" for="enableGoogleSearch" data-i18n="settings.api.enable_google_search_label"></label>
+            <div class="setting-toggle-row" style="margin-top: 8px; padding: 2px 0;">
               <span class="homey-form-checkbox-text" data-i18n="settings.api.enable_google_search_checkbox_text"></span>
-            </label>
+              <label class="toggle-switch">
+                <input id="enableGoogleSearch" type="checkbox" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
             <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;"
               data-i18n="settings.api.enable_google_search_help"></small>
-            <small id="googleSearchWarningGemini25" class="homey-form-help"
-              style="display:none; margin-top:8px; color: #b45309;"
-              data-i18n="settings.api.enable_google_search_warning_gemini25"></small>
           </div>
 
-          <!-- Hidden & Grouped Devices checkbox -->
+          <!-- Hidden & Grouped Devices toggle -->
           <div class="homey-form-group" style="margin-top: 20px;">
-            <label class="homey-form-label" data-i18n="settings.api.include_hidden_grouped_label"></label>
-            <label class="homey-form-checkbox" style="margin-top: 8px;">
-              <input class="homey-form-checkbox-input" id="includeHiddenGrouped" type="checkbox" />
-              <span class="homey-form-checkbox-checkmark"></span>
+            <label class="homey-form-label" for="includeHiddenGrouped" data-i18n="settings.api.include_hidden_grouped_label"></label>
+            <div class="setting-toggle-row" style="margin-top: 8px; padding: 2px 0;">
               <span class="homey-form-checkbox-text" data-i18n="settings.api.include_hidden_grouped_checkbox_text"></span>
-            </label>
+              <label class="toggle-switch">
+                <input id="includeHiddenGrouped" type="checkbox" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
             <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;"
               data-i18n="settings.api.include_hidden_grouped_help"></small>
+          </div>
+
+          <!-- Auto-Document Advanced Flows toggle -->
+          <div class="homey-form-group" style="margin-top: 20px;">
+            <label class="homey-form-label" for="autoDocumentFlows" data-i18n="settings.api.auto_document_flows_label"></label>
+            <div class="setting-toggle-row" style="margin-top: 8px; padding: 2px 0;">
+              <span class="homey-form-checkbox-text" data-i18n="settings.api.auto_document_flows_checkbox_text"></span>
+              <label class="toggle-switch">
+                <input id="autoDocumentFlows" type="checkbox" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;"
+              data-i18n="settings.api.auto_document_flows_help"></small>
           </div>
 
           <!-- Simultaneous Image Pool Size -->
@@ -1073,21 +1091,22 @@
     </div>
 
     <!-- View 2: Scheduled Commands -->
+    <!-- View 2: Scheduled Commands -->
     <div id="view-timers" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.scheduled_commands.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.scheduled_commands.subtitle"></p>
+
       <form class="homey-form">
         <fieldset class="homey-form-fieldset">
           <div class="scheduled-commands-section">
-            <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-              <h1 class="homey-title" data-i18n="settings.scheduled_commands.title"></h1>
-            </header>
-            <p class="subtitle" data-i18n="settings.scheduled_commands.subtitle"></p>
-
             <div id="commandsContainer">
               <div class="loading-spinner"></div>
             </div>
@@ -1099,23 +1118,25 @@
 
     <!-- View 3: Conversation History -->
     <div id="view-history" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
-      <form class="homey-form">
-        <fieldset class="homey-form-fieldset">
-          <!-- Section 1: Memory Configuration -->
-          <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-            <h1 class="homey-title" data-i18n="settings.history.title"></h1>
-          </header>
-          <p class="subtitle" data-i18n="settings.history.subtitle"></p>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.history.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.history.subtitle"></p>
 
-          <div class="homey-form-group" style="margin-top: 20px;">
+      <form class="homey-form">
+        <!-- Section 1: Memory Configuration -->
+        <fieldset class="homey-form-fieldset">
+          <legend class="homey-form-legend" data-i18n="settings.history.memory_section_title"></legend>
+
+          <div class="homey-form-group">
             <div
-              style="display: grid; grid-template-columns: max-content auto; column-gap: 15px; align-items: center; padding-left: 4px; padding-bottom: 4px;">
+              style="display: grid; grid-template-columns: max-content auto; column-gap: 15px; align-items: center;">
               <label class="homey-form-label" for="historyTimeout" data-i18n="settings.history.timeout_label"
                 style="grid-column: 1; grid-row: 1; margin: 0 0 5px 0; white-space: nowrap;"></label>
 
@@ -1127,28 +1148,28 @@
               <button id="saveHistoryTimeout" class="homey-button-secondary" data-i18n="settings.common.save"
                 type="button" style="grid-column: 2; grid-row: 2; margin: 0; justify-self: start;"></button>
             </div>
-            <small class="homey-form-help" style="display:block; margin-top:10px; opacity:0.8; padding-left: 4px;"
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;"
               data-i18n="settings.history.timeout_help"></small>
           </div>
+        </fieldset>
 
-          <!-- Section 2: Manual Clear -->
-          <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-            <h1 class="homey-title" data-i18n="settings.history.manual_clear_title"></h1>
-          </header>
-          <p class="subtitle" data-i18n="settings.history.manual_clear_desc"></p>
+        <!-- Section 2: Manual Clear -->
+        <fieldset class="homey-form-fieldset" style="margin-top: 20px;">
+          <legend class="homey-form-legend" data-i18n="settings.history.manual_clear_title"></legend>
 
-          <div class="homey-form-group" style="margin-top: 20px;">
+          <div class="homey-form-group">
             <button id="clearHistory" class="homey-button-danger-shadow homey-button-primary-full"
               data-i18n="settings.history.btn_clear" type="button"></button>
+            <small class="homey-form-help" style="display:block; margin-top:8px; opacity:0.8;"
+              data-i18n="settings.history.manual_clear_desc"></small>
           </div>
-
         </fieldset>
       </form>
     </div>
 
     <!-- View 4: Setup Guide -->
     <div id="view-guide" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
@@ -1157,6 +1178,7 @@
       <header class="homey-header">
         <h1 class="homey-title" data-i18n="settings.guide.title"></h1>
       </header>
+      <p class="subtitle" data-i18n="settings.guide.subtitle"></p>
 
       <form class="homey-form">
         <!-- SECTION 1: BOT CONFIGURATION -->
@@ -1183,21 +1205,21 @@
 
     <!-- View 5: Custom Instructions -->
     <div id="view-custom-instructions" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.custom_instructions.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.custom_instructions.subtitle"></p>
+
       <form class="homey-form">
         <fieldset class="homey-form-fieldset">
-          <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-            <h1 class="homey-title" data-i18n="settings.custom_instructions.title"></h1>
-          </header>
-          <p class="subtitle" data-i18n="settings.custom_instructions.subtitle"></p>
-
           <!-- Input Section (Natural Language) -->
-          <div class="homey-form-group" style="margin-top: 20px;">
+          <div class="homey-form-group">
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px;">
               <div>
                 <label class="homey-form-label" for="rawInstructions" data-i18n="settings.custom_instructions.label_raw"
@@ -1214,7 +1236,7 @@
           </div>
 
           <!-- Output Section (Generated Prompt) -->
-          <div class="homey-form-group" style="margin-top: 30px;">
+          <div class="homey-form-group" style="margin-top: 25px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px;">
               <label class="homey-form-label" for="customInstructions"
                 data-i18n="settings.custom_instructions.label_formatted" style="margin: 0;"></label>
@@ -1223,6 +1245,8 @@
             </div>
             <textarea class="homey-form-input" id="customInstructions" readonly="true"
               style="resize: none; width: 100%; box-sizing: border-box; background-color: rgba(0,0,0,0.02); overflow: hidden; min-height: 130px;"></textarea>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;"
+              data-i18n="settings.custom_instructions.help"></small>
           </div>
 
           <!-- Save and Back Buttons -->
@@ -1237,20 +1261,20 @@
 
     <!-- View 6: Flow Backups -->
     <div id="view-flow-backups" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.flow_backups.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.flow_backups.subtitle"></p>
+
       <form class="homey-form">
         <fieldset class="homey-form-fieldset">
           <div class="flow-backups-section">
-            <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-              <h1 class="homey-title" data-i18n="settings.flow_backups.title"></h1>
-            </header>
-            <p class="subtitle" data-i18n="settings.flow_backups.subtitle"></p>
-
             <div class="search-container">
               <span class="search-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -1274,20 +1298,20 @@
 
     <!-- View 7: Prompt Library -->
     <div id="view-prompt-library" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.prompt_library.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.prompt_library.subtitle"></p>
+
       <form class="homey-form">
         <fieldset class="homey-form-fieldset">
           <div class="prompt-library-section">
-            <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-              <h1 class="homey-title" data-i18n="settings.prompt_library.title"></h1>
-            </header>
-            <p class="subtitle" data-i18n="settings.prompt_library.subtitle"></p>
-
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
               <div class="search-container" style="flex: 1; min-width: 200px; margin: 0;">
                 <span class="search-icon">
@@ -1316,18 +1340,19 @@
 
     <!-- View 8: Prompt Editor -->
     <div id="view-prompt-editor" class="view">
-      <div id="btnBackToLibrary" class="menu-item back-item">
+      <div id="btnBackToLibrary" class="menu-item back-item" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.prompt_library.title"></span>
         </div>
       </div>
+      <header class="homey-header">
+        <h1 class="homey-title" id="editorHeaderTitle" data-i18n="settings.prompt_library.modal_title_new"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.prompt_library.editor_subtitle"></p>
+
       <form class="homey-form">
         <fieldset class="homey-form-fieldset">
-          <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-            <h1 class="homey-title" id="editorHeaderTitle" data-i18n="settings.prompt_library.modal_title_new"></h1>
-          </header>
-
           <input type="hidden" id="promptEditorId" value="" />
 
           <!-- Title Input -->
@@ -1348,12 +1373,12 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--brand-color);">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
               </svg>
-              <strong style="font-size: 14px;" data-i18n="settings.prompt_library.ai_assist_title"></strong>
+              <label class="homey-form-label" style="margin: 0;" data-i18n="settings.prompt_library.ai_assist_title"></label>
             </div>
-            <p style="font-size: 12px; color: var(--text-secondary); margin: 0 0 12px 0; line-height: 1.4;" data-i18n="settings.prompt_library.ai_assist_desc"></p>
+            <small class="homey-form-help" style="display:block; margin: 0 0 12px 0; opacity:0.8;" data-i18n="settings.prompt_library.ai_assist_desc"></small>
 
             <div style="margin-bottom: 10px;">
-              <label class="homey-form-label" for="aiPromptType" data-i18n="settings.prompt_library.ai_assist_type_label" style="font-size: 12px;"></label>
+              <label class="homey-form-label" for="aiPromptType" data-i18n="settings.prompt_library.ai_assist_type_label"></label>
               <select class="homey-form-select" id="aiPromptType" style="margin-top: 4px;">
                 <option value="command" data-i18n="settings.prompt_library.ai_assist_type_command"></option>
                 <option value="condition" data-i18n="settings.prompt_library.ai_assist_type_condition"></option>
@@ -1388,39 +1413,40 @@
       </form>
     </div>
 
-  
-    <!-- View: Diagnostic Logs -->
+    <!-- View 9: Diagnostic Logs -->
     <div id="view-diagnostic-logs" class="view">
-      <div class="menu-item back-item back-btn">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
         <div class="menu-item-arrow">‹</div>
         <div class="menu-item-text">
           <span class="menu-item-title" data-i18n="settings.common.back"></span>
         </div>
       </div>
-      <form class="homey-form">
-        <header class="homey-header" style="margin-top: 20px; margin-bottom: 20px;">
-          <h1 class="homey-title" data-i18n="settings.logs.title"></h1>
-        </header>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.logs.title"></h1>
+      </header>
+      <p class="subtitle" data-i18n="settings.logs.subtitle"></p>
 
+      <form class="homey-form">
         <!-- Section 1: Logging Status & Toggle -->
         <fieldset class="homey-form-fieldset">
           <legend class="homey-form-legend" data-i18n="settings.logs.legend_status"></legend>
-          <div class="setting-toggle-row">
-            <div class="setting-toggle-info">
-              <label class="setting-toggle-label" for="enableDebugLogging" data-i18n="settings.logs.enable_label"></label>
-              <span class="setting-toggle-help" data-i18n="settings.logs.enable_help"></span>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="enableDebugLogging" data-i18n="settings.logs.enable_label"></label>
+            <div class="setting-toggle-row" style="margin-top: 8px; padding: 2px 0;">
+              <span class="homey-form-checkbox-text" data-i18n="settings.logs.toggle_text"></span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="enableDebugLogging">
+                <span class="toggle-slider"></span>
+              </label>
             </div>
-            <label class="toggle-switch">
-              <input type="checkbox" id="enableDebugLogging">
-              <span class="toggle-slider"></span>
-            </label>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.logs.enable_help"></small>
           </div>
         </fieldset>
 
         <!-- Section 2: Log Files Management -->
         <fieldset class="homey-form-fieldset" style="margin-top: 20px;">
           <legend class="homey-form-legend" data-i18n="settings.logs.legend_files"></legend>
-          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; margin-bottom: 12px;">
             <button id="btnRefreshFileList" type="button" class="homey-button-secondary-shadow homey-button-small" data-i18n="settings.logs.btn_refresh"></button>
             <button id="btnClearAllFiles" type="button" class="homey-button-danger-shadow homey-button-small" data-i18n="settings.logs.btn_clear_all"></button>
           </div>
@@ -1558,6 +1584,7 @@
 
       var enableGoogleSearchElement = document.getElementById("enableGoogleSearch");
       var enableHiddenGroupedElement = document.getElementById("includeHiddenGrouped");
+      var autoDocumentFlowsElement = document.getElementById("autoDocumentFlows");
 
       var saveElement = document.getElementById("save");
       var commandsContainer = document.getElementById("commandsContainer");
@@ -1582,28 +1609,38 @@
         enableHiddenGroupedElement.checked = includeHiddenGrouped === true;
       });
 
+      // Load saved Auto-Document Advanced Flows preference
+      Homey.get("gemini_auto_document_flows", function (err, autoDocumentFlows) {
+        if (err) return console.error("[Settings] Error loading Auto-Document Flows preference:", err);
+        autoDocumentFlowsElement.checked = autoDocumentFlows === true;
+      });
+
       var modelSelectShGenericElement = document.getElementById("modelSelectShGeneric");
       var modelSelectShFlowElement = document.getElementById("modelSelectShFlow");
       var chatModelSelectElement = document.getElementById("chatModelSelect");
       var customInstructionsElement = document.getElementById("customInstructions");
       customInstructionsElement.placeholder = Homey.__("settings.custom_instructions.placeholder");
 
+      var _paidOnlyModels = ['gemini-4-argon', 'gemini-4-neon', 'gemini-4-carbon'];
+
       /**
-       * Updates the visibility of the Gemini 2.5 compatibility warning for Google Search Grounding.
-       * The warning is shown when at least one Smart Home model (Generic or Flow) belongs to the
-       * Gemini 2.5 family, which does not support combining Function Calling and Built-in Tools
-       * (google_search) in the same API request.
+       * Updates the visibility of the Paid Tier warning when any selected model
+       * requires a Paid Tier Google Gemini API key (e.g. Gemini 4 Argon, Neon, or Carbon).
        *
        * @private
        * @returns {void}
        */
-      function _updateGoogleSearchWarning() {
+      function _updatePaidTierWarning() {
+        var chatValue = chatModelSelectElement.value || '';
         var shGenericValue = modelSelectShGenericElement.value || '';
         var shFlowValue = modelSelectShFlowElement.value || '';
-        var isGemini25 = shGenericValue.indexOf('gemini-2.5') !== -1 || shFlowValue.indexOf('gemini-2.5') !== -1;
-        var warningElement = document.getElementById('googleSearchWarningGemini25');
+        var hasPaidOnly =
+          _paidOnlyModels.indexOf(chatValue) !== -1 ||
+          _paidOnlyModels.indexOf(shGenericValue) !== -1 ||
+          _paidOnlyModels.indexOf(shFlowValue) !== -1;
+        var warningElement = document.getElementById('paidTierWarning');
         if (warningElement) {
-          warningElement.style.display = isGemini25 ? 'block' : 'none';
+          warningElement.style.display = hasPaidOnly ? 'block' : 'none';
         }
       }
 
@@ -1627,30 +1664,31 @@
       }
 
       /**
-       * Checks if the selected model belongs to the Gemini 2.5 family and displays a warning toast.
+       * Checks if the selected model requires a Paid Tier API key and displays a warning toast.
        *
        * @private
        * @param {string} modelValue - The selected model identifier.
        * @returns {void}
        */
-      function _checkGemini25Selection(modelValue) {
-        if (modelValue && modelValue.indexOf('gemini-2.5') !== -1) {
-          _showToast(Homey.__("settings.api.warning_gemini25_apikey"), 'warning');
+      function _checkPaidTierSelection(modelValue) {
+        if (modelValue && _paidOnlyModels.indexOf(modelValue) !== -1) {
+          _showToast(Homey.__("settings.api.warning_paid_tier_only"), 'warning');
         }
       }
 
       chatModelSelectElement.addEventListener('change', function () {
-        _checkGemini25Selection(this.value);
+        _updatePaidTierWarning();
+        _checkPaidTierSelection(this.value);
       });
 
       modelSelectShGenericElement.addEventListener('change', function () {
-        _updateGoogleSearchWarning();
-        _checkGemini25Selection(this.value);
+        _updatePaidTierWarning();
+        _checkPaidTierSelection(this.value);
       });
 
       modelSelectShFlowElement.addEventListener('change', function () {
-        _updateGoogleSearchWarning();
-        _checkGemini25Selection(this.value);
+        _updatePaidTierWarning();
+        _checkPaidTierSelection(this.value);
       });
 
       /**
@@ -1676,10 +1714,13 @@
       // Fetch dynamic model configuration from backend API
       Homey.api('GET', '/models-config', null, function (err, config) {
         var defaultModels = (config && config.defaultModels) || {
-          chat: 'gemini-3.1-flash-lite',
-          shGeneric: 'gemini-3.1-flash-lite',
-          shFlow: 'gemini-3.7-flash'
+          chat: 'gemini-3.5-flash-lite',
+          shGeneric: 'gemini-3.8-flash',
+          shFlow: 'gemini-3.8-flash'
         };
+        if (config && Array.isArray(config.paidOnlyModels)) {
+          _paidOnlyModels = config.paidOnlyModels;
+        }
         var supportedModels = (config && config.supportedModels) || [];
         var modelI18nKeys = (config && config.modelI18nKeys) || {};
 
@@ -1698,10 +1739,10 @@
             // Fallback to old setting or default
             Homey.get("gemini_model", function (err, oldModel) {
               _setSelectValueWithFallback(modelSelectShGenericElement, oldModel, defaultModels.shGeneric);
-              _updateGoogleSearchWarning();
+              _updatePaidTierWarning();
             });
           }
-          _updateGoogleSearchWarning();
+          _updatePaidTierWarning();
         });
 
         // Load the saved Flow Smart Home Model from Homey settings
@@ -1713,16 +1754,17 @@
             // Fallback to old setting or default
             Homey.get("gemini_model", function (err, oldModel) {
               _setSelectValueWithFallback(modelSelectShFlowElement, oldModel, defaultModels.shFlow);
-              _updateGoogleSearchWarning();
+              _updatePaidTierWarning();
             });
           }
-          _updateGoogleSearchWarning();
+          _updatePaidTierWarning();
         });
 
         // Load the saved Chat Model from Homey settings
         Homey.get("gemini_model_chat", function (err, chatModel) {
           if (err) return console.error("[Settings] Error loading Gemini Chat Model:", err);
           _setSelectValueWithFallback(chatModelSelectElement, chatModel, defaultModels.chat);
+          _updatePaidTierWarning();
         });
       });
 
@@ -1829,7 +1871,16 @@
                         return;
                       }
 
-                      _showToast(Homey.__("settings.common.saved"), 'success');
+                      // Save Auto-Document Advanced Flows preference
+                      var autoDocumentFlows = autoDocumentFlowsElement.checked;
+                      Homey.set("gemini_auto_document_flows", autoDocumentFlows, function (err) {
+                        if (err) {
+                          _showToast(Homey.__("settings.common.error_generic") + ": " + err, 'error');
+                          return;
+                        }
+
+                        _showToast(Homey.__("settings.common.saved"), 'success');
+                      });
                     });
                   });
                 });
