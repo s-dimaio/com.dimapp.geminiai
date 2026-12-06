@@ -1600,7 +1600,7 @@
       // Load saved Google Search Grounding preference
       Homey.get("gemini_enable_google_search", function (err, enableGoogleSearch) {
         if (err) return console.error("[Settings] Error loading Google Search Grounding preference:", err);
-        enableGoogleSearchElement.checked = enableGoogleSearch !== false;
+        enableGoogleSearchElement.checked = enableGoogleSearch === true;
       });
 
       // Load saved Hidden & Grouped preference

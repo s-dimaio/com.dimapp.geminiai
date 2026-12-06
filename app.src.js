@@ -150,7 +150,7 @@ module.exports = class GeminiApp extends Homey.App {
     const shFlowModel = ModelConfig.resolveModel('shFlow', storedShFlow);
     const chatModel = ModelConfig.resolveModel('chat', storedChat);
     const customInstructions = this.homey.settings.get('gemini_custom_instructions');
-    const enableGoogleSearch = this.homey.settings.get('gemini_enable_google_search') !== false;
+    const enableGoogleSearch = this.homey.settings.get('gemini_enable_google_search') === true;
     const autoDocumentFlows = this.homey.settings.get('gemini_auto_document_flows') === true;
 
     if (!apiKey) {

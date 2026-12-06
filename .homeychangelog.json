@@ -226,5 +226,9 @@
   "3.4.3": {
     "en": "(i) Added support for reading notes inside Advanced Flows to better understand your automations and follow custom guidance or protection instructions; \n(ii) Added a new settings option allowing Gemini to automatically add or update short explanatory notes when creating or editing an Advanced Flow; \n(iii) Enhanced Flow management with the ability to duplicate existing Flows, organize them into folders, and run system or app-level actions directly; \n(iv) Updated support for the latest Gemini 4 family models and image generation, with clear notices for models requiring a paid plan; \n(v) Bug fixes and general improvements.",
     "it": "(i) Aggiunto il supporto alla lettura delle note negli Advanced Flow per permettere a Gemini di comprendere meglio le automazioni e seguire indicazioni o protezioni contro modifiche indesiderate; \n(ii) Aggiunta una nuova opzione nelle impostazioni per consentire a Gemini di inserire o aggiornare automaticamente brevi note esplicative quando crea o modifica un Advanced Flow; \n(iii) Potenziata la gestione dei Flow con la possibilità di duplicare automazioni esistenti, organizzarle nelle cartelle ed eseguire direttamente azioni di sistema o di altre app; \n(iv) Aggiornato il supporto ai più recenti modelli della famiglia Gemini 4 e alla generazione di immagini, con avvisi chiari per i modelli che richiedono un piano a pagamento; \n(v) Bug fix e miglioramenti generali."
+  },
+  "3.4.4": {
+    "en": "General improvements.",
+    "it": "Miglioramenti generali."
   }
 }

@@ -61,7 +61,7 @@
             "other_settings_title": "Altre Impostazioni",
             "enable_google_search_label": "Google Search Grounding",
             "enable_google_search_checkbox_text": "Abilita ricerche in tempo reale",
-            "enable_google_search_help": "Consente a Gemini di effettuare ricerche sul Web in tempo reale per rispondere a domande generali (es. meteo, notizie).",
+            "enable_google_search_help": "Consente a Gemini di effettuare ricerche sul Web in tempo reale per rispondere a domande generali (es. meteo, notizie). Disattivato di default — richiede una chiave API a pagamento (Paid Tier).",
             "warning_paid_tier_only": "Attenzione: il modello selezionato richiede una chiave API Google Gemini con fatturazione attiva (Paid Tier) e non funziona con il piano gratuito.",
             "include_hidden_grouped_label": "Dispositivi Nascosti e Raggruppati",
             "include_hidden_grouped_checkbox_text": "Includi dispositivi nascosti e membri di gruppi",

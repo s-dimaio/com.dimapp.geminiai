@@ -10,7 +10,7 @@ bck/
 *.code-workspace
 *.ps1
 TODO.txt
-HOMEY_POST.md
+/forum/
 jsconfig.json
 log.txt
 /log/
