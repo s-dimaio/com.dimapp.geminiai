@@ -1,17 +1,17 @@
 {
   "name": "com.dimapp.geminiforhomey",
-  "version": "3.4.4",
+  "version": "3.5.0",
   "main": "app.js",
   "scripts": {
     "build": "ncc build app.src.js -o dist -e homey --minify",
-    "debug": "npm run build && homey app run --r",
-    "install": "npm run build && homey app install",
-    "publish": "npm run build && homey app publish"
+    "homey:debug": "npm run build && homey app run --r",
+    "homey:install": "npm run build && homey app install",
+    "homey:publish": "npm run build && homey app publish"
   },
   "devDependencies": {
     "@google/genai": "^3.6.1",
-    "@types/homey": "npm:homey-apps-sdk-v3-types@^0.3.12",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "@vercel/ncc": "^0.38.4",
-    "homey-api": "^3.20.1"
+    "homey-api": "^3.21.3"
   }
 }

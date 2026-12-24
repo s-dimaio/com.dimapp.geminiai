@@ -807,6 +807,81 @@
       gap: 8px;
       flex-shrink: 0;
     }
+
+    /* MCP Server Styles */
+    .status-card {
+      margin-top: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      background-color: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .info-row-label {
+      color: var(--text-secondary);
+    }
+
+    .info-row-value {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .notice-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid var(--border-color);
+    }
+
+    .notice-box.info {
+      background-color: rgba(31, 106, 193, 0.08);
+      border-color: rgba(31, 106, 193, 0.25);
+      color: var(--text-primary);
+    }
+
+    .notice-box.warning {
+      background-color: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--text-primary);
+    }
+
+    .input-action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .input-action-row .homey-form-input {
+      flex: 1;
+      min-width: 0;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .mcp-snippet-box {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 120px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+      margin-top: 6px;
+    }
   </style>
 </head>
 
@@ -924,6 +999,25 @@
                 <div class="menu-item-text">
                   <span class="menu-item-title" data-i18n="settings.menu.prompt_library_title"></span>
                   <span class="menu-item-subtitle" data-i18n="settings.menu.prompt_library_desc"></span>
+                </div>
+              </div>
+              <div class="menu-item-arrow">›</div>
+            </div>
+
+            <div id="nav_mcp_server" class="menu-item" role="button" tabindex="0" style="display: none;">
+              <div class="menu-item-content">
+                <div class="menu-item-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                  </svg>
+                </div>
+                <div class="menu-item-text">
+                  <span class="menu-item-title" data-i18n="settings.menu.mcp_server_title"></span>
+                  <span class="menu-item-subtitle" data-i18n="settings.menu.mcp_server_desc"></span>
                 </div>
               </div>
               <div class="menu-item-arrow">›</div>
@@ -1184,6 +1278,7 @@
         <!-- SECTION 1: BOT CONFIGURATION -->
         <fieldset class="homey-form-fieldset">
           <legend class="homey-form-legend" data-i18n="settings.guide.part1_title"></legend>
+          <p class="subtitle" style="margin-top: 10px; margin-bottom: 14px;" data-i18n="settings.guide.part1_intro"></p>
           <div class="homey-form-group">
             <ol class="homey-text-regular">
               <li>
@@ -1196,6 +1291,39 @@
               <li data-i18n="settings.guide.step4"></li>
               <li data-i18n="settings.guide.step5"></li>
               <li data-i18n="settings.guide.step6"></li>
+            </ol>
+          </div>
+        </fieldset>
+
+        <!-- SECTION 2: EXTERNAL MCP SERVER CONFIGURATION (Feature-Gated) -->
+        <fieldset id="guideMcpSection" class="homey-form-fieldset" style="margin-top: 20px; display: none;">
+          <legend class="homey-form-legend" data-i18n="settings.guide.mcp_title"></legend>
+          <p class="subtitle" style="margin-top: 10px; margin-bottom: 14px;" data-i18n="settings.guide.mcp_intro"></p>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" data-i18n="settings.guide.mcp_claude_title"></label>
+            <ol class="homey-text-regular" style="margin-top: 6px;">
+              <li data-i18n="settings.guide.mcp_claude_step1"></li>
+              <li data-i18n="settings.guide.mcp_claude_step2"></li>
+              <li data-i18n="settings.guide.mcp_claude_step3"></li>
+            </ol>
+          </div>
+
+          <div class="homey-form-group" style="margin-top: 16px;">
+            <label class="homey-form-label" data-i18n="settings.guide.mcp_chatgpt_title"></label>
+            <ol class="homey-text-regular" style="margin-top: 6px;">
+              <li data-i18n="settings.guide.mcp_chatgpt_step1"></li>
+              <li data-i18n="settings.guide.mcp_chatgpt_step2"></li>
+              <li data-i18n="settings.guide.mcp_chatgpt_step3"></li>
+            </ol>
+          </div>
+
+          <div class="homey-form-group" style="margin-top: 16px;">
+            <label class="homey-form-label" data-i18n="settings.guide.mcp_antigravity_title"></label>
+            <ol class="homey-text-regular" style="margin-top: 6px;">
+              <li data-i18n="settings.guide.mcp_antigravity_step1"></li>
+              <li data-i18n="settings.guide.mcp_antigravity_step2"></li>
+              <li data-i18n="settings.guide.mcp_antigravity_step3"></li>
             </ol>
           </div>
         </fieldset>
@@ -1455,6 +1583,144 @@
       </form>
     </div>
 
+    <!-- View 10: External MCP Server -->
+    <div id="view-mcp-server" class="view">
+      <div class="menu-item back-item back-btn" role="button" tabindex="0">
+        <div class="menu-item-arrow">‹</div>
+        <div class="menu-item-text">
+          <span class="menu-item-title" data-i18n="settings.common.back"></span>
+        </div>
+      </div>
+      <header class="homey-header">
+        <h1 class="homey-title" data-i18n="settings.mcp_server.title"></h1>
+      </header>
+      <p class="subtitle">
+        <span data-i18n="settings.mcp_server.subtitle"></span>
+        <a href="#" id="link_mcp_to_guide" data-i18n="settings.mcp_server.guide_link" style="color: var(--brand-color); text-decoration: none;"></a>
+      </p>
+
+      <form class="homey-form">
+        <!-- Section 1: Server Status -->
+        <fieldset class="homey-form-fieldset">
+          <legend class="homey-form-legend" data-i18n="settings.mcp_server.legend_status"></legend>
+          <div class="status-card">
+            <div class="info-row">
+              <span class="info-row-label" data-i18n="settings.mcp_server.status_label"></span>
+              <span id="mcpStatusBadge" class="badge-status"></span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label" data-i18n="settings.mcp_server.port_active_label"></span>
+              <span id="mcpStatusPort" class="info-row-value">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row-label" data-i18n="settings.mcp_server.requests_served_label"></span>
+              <span id="mcpStatusRequests" class="info-row-value">0</span>
+            </div>
+            <div id="mcpErrorNotice" class="notice-box warning" style="display: none; margin-top: 4px;"></div>
+          </div>
+        </fieldset>
+
+        <!-- Section 2: Server Configuration -->
+        <fieldset class="homey-form-fieldset" style="margin-top: 20px;">
+          <legend class="homey-form-legend" data-i18n="settings.mcp_server.legend_config"></legend>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpServerEnabled" data-i18n="settings.mcp_server.enable_label"></label>
+            <div class="setting-toggle-row" style="margin-top: 8px; padding: 2px 0;">
+              <span class="homey-form-checkbox-text" data-i18n="settings.mcp_server.enable_toggle_text"></span>
+              <label class="toggle-switch">
+                <input id="mcpServerEnabled" type="checkbox" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.enable_help"></small>
+          </div>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpServerPort" data-i18n="settings.mcp_server.port_label"></label>
+            <input id="mcpServerPort" class="homey-form-input" type="number" min="1024" max="65535" value="3333" />
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.port_help"></small>
+          </div>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpServerAccessMode" data-i18n="settings.mcp_server.access_mode_label"></label>
+            <select id="mcpServerAccessMode" class="homey-form-select">
+              <option value="full" data-i18n="settings.mcp_server.access_mode_full"></option>
+              <option value="control_only" data-i18n="settings.mcp_server.access_mode_control_only"></option>
+              <option value="read_only" data-i18n="settings.mcp_server.access_mode_read_only"></option>
+            </select>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.access_mode_help"></small>
+          </div>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpServerHomeName" data-i18n="settings.mcp_server.home_name_label"></label>
+            <input id="mcpServerHomeName" class="homey-form-input" type="text" maxlength="60" />
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.home_name_help"></small>
+          </div>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpServerIsPrimaryHome" data-i18n="settings.mcp_server.primary_home_label"></label>
+            <div class="setting-toggle-row" style="margin-top: 8px; padding: 2px 0;">
+              <span class="homey-form-checkbox-text" data-i18n="settings.mcp_server.primary_home_toggle_text"></span>
+              <label class="toggle-switch">
+                <input id="mcpServerIsPrimaryHome" type="checkbox" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.primary_home_help"></small>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button id="btnSaveMcpConfig" type="button" class="homey-button-primary-shadow" data-i18n="settings.mcp_server.btn_save"></button>
+          </div>
+        </fieldset>
+
+        <!-- Section 3: Credentials & Security -->
+        <fieldset class="homey-form-fieldset" style="margin-top: 20px;">
+          <legend class="homey-form-legend" data-i18n="settings.mcp_server.legend_security"></legend>
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpServerToken" data-i18n="settings.mcp_server.token_label"></label>
+            <div class="input-action-row">
+              <input id="mcpServerToken" class="homey-form-input" type="password" readonly />
+              <button id="btnToggleMcpToken" type="button" class="homey-button-secondary-shadow homey-button-small" data-i18n="settings.mcp_server.btn_show"></button>
+              <button id="btnCopyMcpToken" type="button" class="homey-button-secondary-shadow homey-button-small" data-i18n="settings.mcp_server.btn_copy"></button>
+            </div>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.token_help"></small>
+          </div>
+          <div style="margin-top: 12px;">
+            <button id="btnRegenerateMcpToken" type="button" class="homey-button-danger-shadow homey-button-small" data-i18n="settings.mcp_server.btn_regenerate"></button>
+          </div>
+        </fieldset>
+
+        <!-- Section 4: Connection Endpoints & Client Setup -->
+        <fieldset class="homey-form-fieldset" style="margin-top: 20px;">
+          <legend class="homey-form-legend" data-i18n="settings.mcp_server.legend_endpoints"></legend>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpCloudUrl" data-i18n="settings.mcp_server.cloud_url_label"></label>
+            <div class="input-action-row">
+              <input id="mcpCloudUrl" class="homey-form-input" type="text" readonly />
+              <button id="btnCopyCloudUrl" type="button" class="homey-button-secondary-shadow homey-button-small" data-i18n="settings.mcp_server.btn_copy"></button>
+            </div>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.cloud_url_help"></small>
+            <textarea id="mcpCloudSnippet" class="homey-form-input mcp-snippet-box" style="margin-top: 10px;" readonly></textarea>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.cloud_snippet_help"></small>
+          </div>
+
+          <div class="homey-form-group">
+            <label class="homey-form-label" for="mcpLanUrl" data-i18n="settings.mcp_server.lan_url_label"></label>
+            <div class="input-action-row">
+              <input id="mcpLanUrl" class="homey-form-input" type="text" readonly />
+              <button id="btnCopyLanUrl" type="button" class="homey-button-secondary-shadow homey-button-small" data-i18n="settings.mcp_server.btn_copy"></button>
+            </div>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.lan_url_help"></small>
+            <textarea id="mcpClientSnippet" class="homey-form-input mcp-snippet-box" style="margin-top: 10px;" readonly></textarea>
+            <small class="homey-form-help" style="display:block; margin-top:5px; opacity:0.8;" data-i18n="settings.mcp_server.snippet_help"></small>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
   </div>
 
   <!-- Toast notification -->
@@ -1551,9 +1817,11 @@
         _switchView(viewPromptLibrary);
       });
       document.getElementById('btnBackToLibrary').addEventListener('click', () => {
+        if (typeof _stopPromptGenerationPolling === 'function') _stopPromptGenerationPolling();
         _switchView(viewPromptLibrary);
       });
       document.getElementById('btnCancelPrompt').addEventListener('click', () => {
+        if (typeof _stopPromptGenerationPolling === 'function') _stopPromptGenerationPolling();
         _switchView(viewPromptLibrary);
       });
       const viewDiagnosticLogs = document.getElementById('view-diagnostic-logs');
@@ -1561,6 +1829,15 @@
         _fetchLogFiles();
         _switchView(viewDiagnosticLogs);
       });
+
+      const viewMcpServer = document.getElementById('view-mcp-server');
+      const navMcpServer = document.getElementById('nav_mcp_server');
+      if (navMcpServer) {
+        navMcpServer.addEventListener('click', function () {
+          _loadMcpServerStatus();
+          _switchView(viewMcpServer);
+        });
+      }
       document.getElementById('open_guide_menu').addEventListener('click', () => _switchView(viewGuide));
       document.getElementById('link_to_guide').addEventListener('click', (e) => {
         e.preventDefault();
@@ -2717,6 +2994,121 @@
        * @private
        * @returns {void}
        */
+      var _promptGenPollTimer = null;
+      var _promptGenRunId = 0;
+      var PROMPT_GEN_POLL_INTERVAL_MS = 1200;
+      var PROMPT_GEN_MAX_WAIT_MS = 120000;
+      var PROMPT_GEN_MAX_POLL_ERRORS = 3;
+
+      /**
+       * Resets the AI prompt generator button state back to idle.
+       *
+       * @private
+       * @returns {void}
+       */
+      function _resetPromptGenButton() {
+        var btnText = btnGenerateWithGemini.querySelector('.btn-text');
+        var spinner = btnGenerateWithGemini.querySelector('.loading-spinner');
+        btnGenerateWithGemini.disabled = false;
+        if (btnText) btnText.style.display = 'inline';
+        if (spinner) spinner.style.display = 'none';
+      }
+
+      /**
+       * Cancels any active background prompt generation polling loop and resets UI state.
+       *
+       * @private
+       * @returns {void}
+       */
+      function _stopPromptGenerationPolling() {
+        _promptGenRunId++;
+        if (_promptGenPollTimer) {
+          clearTimeout(_promptGenPollTimer);
+          _promptGenPollTimer = null;
+        }
+        _resetPromptGenButton();
+      }
+
+      /**
+       * Applies a generated prompt payload to the editor form fields.
+       *
+       * @private
+       * @param {Object} res - Response object containing generatedPrompt, generatedTitle, and generatedDescription.
+       * @returns {void}
+       */
+      function _applyGeneratedPromptResult(res) {
+        promptEditorContent.value = res.generatedPrompt;
+        if (!promptEditorTitle.value.trim() && res.generatedTitle) {
+          promptEditorTitle.value = res.generatedTitle;
+        }
+        if (!promptEditorDescription.value.trim() && res.generatedDescription) {
+          promptEditorDescription.value = res.generatedDescription;
+        }
+        _showToast(Homey.__("settings.prompt_library.msg_generated"), 'success');
+      }
+
+      /**
+       * Polls the backend task status endpoint until the generated prompt is ready or fails.
+       *
+       * @private
+       * @param {string} taskId - Background task identifier returned by POST /saved-prompts/generate.
+       * @param {number} runId - Monotonic run counter used to discard stale callbacks.
+       * @param {number} startedAt - Timestamp (ms) when generation started.
+       * @param {number} consecutiveErrors - Count of consecutive transient polling failures.
+       * @returns {void}
+       */
+      function _pollPromptGenerationStatus(taskId, runId, startedAt, consecutiveErrors) {
+        if (runId !== _promptGenRunId) return;
+
+        if (Date.now() - startedAt > PROMPT_GEN_MAX_WAIT_MS) {
+          _stopPromptGenerationPolling();
+          _showToast(Homey.__("settings.prompt_library.error_generate_timeout"), 'error');
+          return;
+        }
+
+        _promptGenPollTimer = setTimeout(function () {
+          _promptGenPollTimer = null;
+          if (runId !== _promptGenRunId) return;
+
+          Homey.api("GET", "/saved-prompts/generate-status/" + encodeURIComponent(taskId), null, function (err, res) {
+            if (runId !== _promptGenRunId) return;
+
+            if (err) {
+              var nextErrors = consecutiveErrors + 1;
+              console.error('[Settings:generatePrompt] Polling error (' + nextErrors + '/' + PROMPT_GEN_MAX_POLL_ERRORS + '):', err);
+              if (nextErrors >= PROMPT_GEN_MAX_POLL_ERRORS) {
+                _stopPromptGenerationPolling();
+                _showToast(Homey.__("prompt.error.generic", { error: err.message || err.toString() }), 'error');
+                return;
+              }
+              _pollPromptGenerationStatus(taskId, runId, startedAt, nextErrors);
+              return;
+            }
+
+            if (res && res.status === 'pending') {
+              _pollPromptGenerationStatus(taskId, runId, startedAt, 0);
+              return;
+            }
+
+            _promptGenPollTimer = null;
+            _resetPromptGenButton();
+
+            if (res && res.success && res.status === 'done' && res.generatedPrompt) {
+              _applyGeneratedPromptResult(res);
+            } else {
+              console.error('[Settings:generatePrompt] Generation failed:', res && res.error);
+              _showToast((res && res.error) || Homey.__("settings.common.unknown_error"), 'error');
+            }
+          });
+        }, PROMPT_GEN_POLL_INTERVAL_MS);
+      }
+
+      /**
+       * Starts asynchronous assisted prompt generation via Gemini and MCP with status polling.
+       *
+       * @private
+       * @returns {void}
+       */
       btnGenerateWithGemini.addEventListener('click', function (e) {
         e.preventDefault();
         var intent = aiPromptIntent.value.trim();
@@ -2725,6 +3117,10 @@
           aiPromptIntent.focus();
           return;
         }
+
+        _stopPromptGenerationPolling();
+        var runId = _promptGenRunId;
+        var startedAt = Date.now();
 
         var btnText = btnGenerateWithGemini.querySelector('.btn-text');
         var spinner = btnGenerateWithGemini.querySelector('.loading-spinner');
@@ -2736,28 +3132,27 @@
           text: intent,
           type: aiPromptType.value
         }, function (err, res) {
-          btnGenerateWithGemini.disabled = false;
-          if (btnText) btnText.style.display = 'inline';
-          if (spinner) spinner.style.display = 'none';
+          if (runId !== _promptGenRunId) return;
 
           if (err) {
+            _resetPromptGenButton();
             console.error('[Settings:generatePrompt] Error from Gemini:', err);
             _showToast(Homey.__("prompt.error.generic", { error: err.message || err.toString() }), 'error');
             return;
           }
 
+          if (res && res.success && res.pending && res.taskId) {
+            _pollPromptGenerationStatus(res.taskId, runId, startedAt, 0);
+            return;
+          }
+
+          _resetPromptGenButton();
+
           if (res && res.success && res.generatedPrompt) {
-            promptEditorContent.value = res.generatedPrompt;
-            if (!promptEditorTitle.value.trim() && res.generatedTitle) {
-              promptEditorTitle.value = res.generatedTitle;
-            }
-            if (!promptEditorDescription.value.trim() && res.generatedDescription) {
-              promptEditorDescription.value = res.generatedDescription;
-            }
-            _showToast(Homey.__("settings.prompt_library.msg_generated"), 'success');
+            _applyGeneratedPromptResult(res);
           } else {
-            console.error('[Settings:generatePrompt] Generation failed:', res?.error);
-            _showToast(res?.error || Homey.__("settings.common.unknown_error"), 'error');
+            console.error('[Settings:generatePrompt] Generation failed:', res && res.error);
+            _showToast((res && res.error) || Homey.__("settings.common.unknown_error"), 'error');
           }
         });
       });
@@ -2959,6 +3354,278 @@
           });
         });
       });
+
+      /* ==========================================================================
+       * External MCP Server Management (Feature-Gated)
+       * ========================================================================== */
+      var mcpStatusBadge = document.getElementById('mcpStatusBadge');
+      var mcpStatusPort = document.getElementById('mcpStatusPort');
+      var mcpStatusRequests = document.getElementById('mcpStatusRequests');
+      var mcpErrorNotice = document.getElementById('mcpErrorNotice');
+      var mcpServerEnabledEl = document.getElementById('mcpServerEnabled');
+      var mcpServerPortEl = document.getElementById('mcpServerPort');
+      var mcpServerAccessModeEl = document.getElementById('mcpServerAccessMode');
+      var mcpServerHomeNameEl = document.getElementById('mcpServerHomeName');
+      var mcpServerIsPrimaryHomeEl = document.getElementById('mcpServerIsPrimaryHome');
+      var btnSaveMcpConfig = document.getElementById('btnSaveMcpConfig');
+      var mcpServerTokenEl = document.getElementById('mcpServerToken');
+      var btnToggleMcpToken = document.getElementById('btnToggleMcpToken');
+      var btnCopyMcpToken = document.getElementById('btnCopyMcpToken');
+      var btnRegenerateMcpToken = document.getElementById('btnRegenerateMcpToken');
+      var mcpLanUrlEl = document.getElementById('mcpLanUrl');
+      var mcpCloudUrlEl = document.getElementById('mcpCloudUrl');
+      var mcpCloudSnippetEl = document.getElementById('mcpCloudSnippet');
+      var mcpClientSnippetEl = document.getElementById('mcpClientSnippet');
+      var btnCopyLanUrl = document.getElementById('btnCopyLanUrl');
+      var btnCopyCloudUrl = document.getElementById('btnCopyCloudUrl');
+      var guideMcpSection = document.getElementById('guideMcpSection');
+      var linkMcpToGuide = document.getElementById('link_mcp_to_guide');
+
+      if (linkMcpToGuide) {
+        linkMcpToGuide.addEventListener('click', function (e) {
+          e.preventDefault();
+          _switchView(viewGuide);
+        });
+      }
+
+      /**
+       * Copies a text value to the clipboard with textarea fallback.
+       *
+       * @private
+       * @param {string} text - Text to copy.
+       * @returns {void}
+       */
+      function _copyToClipboard(text) {
+        if (!text) return;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            _showToast(Homey.__('settings.mcp_server.msg_copied'), 'success');
+          }).catch(function () {
+            _fallbackCopy(text);
+          });
+        } else {
+          _fallbackCopy(text);
+        }
+      }
+
+      /**
+       * Legacy clipboard copy fallback for embedded webviews.
+       *
+       * @private
+       * @param {string} text - Text to copy.
+       * @returns {void}
+       */
+      function _fallbackCopy(text) {
+        try {
+          var temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+          _showToast(Homey.__(ok ? 'settings.mcp_server.msg_copied' : 'settings.mcp_server.error_copy'), ok ? 'success' : 'warning');
+        } catch (err) {
+          _showToast(Homey.__('settings.mcp_server.error_copy'), 'warning');
+        }
+      }
+
+      /**
+       * Updates the MCP Server status UI fields from the backend status payload.
+       *
+       * @private
+       * @param {object} status - Status object returned by `GET /mcp-server/status`.
+       * @returns {void}
+       */
+      function _renderMcpServerStatus(status) {
+        if (!status || status.featureEnabled !== true) {
+          if (navMcpServer) navMcpServer.style.display = 'none';
+          if (guideMcpSection) guideMcpSection.style.display = 'none';
+          return;
+        }
+
+        if (navMcpServer) navMcpServer.style.display = '';
+        if (guideMcpSection) guideMcpSection.style.display = '';
+
+        var isRunning = status.running === true;
+        var hasError = Boolean(status.lastError);
+
+        mcpStatusBadge.className = 'badge-status ' + (isRunning ? 'active' : 'deleted');
+        mcpStatusBadge.textContent = Homey.__(
+          hasError && !isRunning
+            ? 'settings.mcp_server.status_error'
+            : (isRunning ? 'settings.mcp_server.status_running' : 'settings.mcp_server.status_stopped')
+        );
+
+        mcpStatusPort.textContent = String(status.port || status.configuredPort || 3333);
+        mcpStatusRequests.textContent = String((status.stats && status.stats.requestsServed) || 0);
+
+        if (status.lastError) {
+          mcpErrorNotice.textContent = status.lastError;
+          mcpErrorNotice.style.display = 'block';
+        } else {
+          mcpErrorNotice.style.display = 'none';
+        }
+
+        mcpServerEnabledEl.checked = status.enabled === true;
+        mcpServerPortEl.value = status.configuredPort || status.port || 3333;
+        mcpServerAccessModeEl.value = status.accessMode || 'full';
+        if (mcpServerHomeNameEl) {
+          mcpServerHomeNameEl.value = status.configuredHomeName || status.homeName || '';
+          mcpServerHomeNameEl.placeholder = status.detectedHomeName || Homey.__('settings.mcp_server.home_name_placeholder');
+        }
+        if (mcpServerIsPrimaryHomeEl) {
+          mcpServerIsPrimaryHomeEl.checked = status.isPrimaryHome === true;
+        }
+
+        mcpServerTokenEl.value = status.token || '';
+        mcpLanUrlEl.value = status.lanUrl || '';
+        mcpCloudUrlEl.value = status.cloudUrl || '';
+
+        var serverKey = status.serverSlug || 'homey-pro';
+        if (mcpCloudSnippetEl) {
+          var cloudSnippetServers = {};
+          cloudSnippetServers[serverKey] = {
+            serverUrl: status.cloudUrl || ''
+          };
+          mcpCloudSnippetEl.value = JSON.stringify({ mcpServers: cloudSnippetServers }, null, 2);
+        }
+        var snippetServers = {};
+        snippetServers[serverKey] = {
+          serverUrl: status.lanUrl || '',
+          headers: {
+            Authorization: 'Bearer ' + (status.token || '')
+          }
+        };
+        var snippetObj = {
+          mcpServers: snippetServers
+        };
+        mcpClientSnippetEl.value = JSON.stringify(snippetObj, null, 2);
+      }
+
+      /**
+       * Fetches MCP server status from the backend API and updates navigation/UI visibility.
+       *
+       * @private
+       * @param {boolean} [showErrors=true] - Whether to show toast errors when loading fails.
+       * @returns {void}
+       */
+      function _loadMcpServerStatus(showErrors) {
+        Homey.api('GET', '/mcp-server/status', null, function (err, status) {
+          if (err) {
+            if (showErrors !== false) {
+              _showToast(Homey.__('settings.mcp_server.error_load'), 'error');
+            }
+            return;
+          }
+          _renderMcpServerStatus(status);
+        });
+      }
+
+      // Probe feature gate silently on startup; keeps nav_mcp_server hidden when disabled
+      _loadMcpServerStatus(false);
+
+      /**
+       * Persists an array of `[key, value]` pairs sequentially via `Homey.set`.
+       *
+       * @private
+       * @param {Array<[string, *]>} pairs - Ordered setting key/value pairs.
+       * @param {function(?Error): void} callback - Completion callback.
+       * @returns {void}
+       */
+      function _setSettingsSequence(pairs, callback) {
+        var index = 0;
+        function _next() {
+          if (index >= pairs.length) {
+            callback(null);
+            return;
+          }
+          var entry = pairs[index++];
+          Homey.set(entry[0], entry[1], function (err) {
+            if (err) {
+              callback(err);
+              return;
+            }
+            _next();
+          });
+        }
+        _next();
+      }
+
+      if (btnSaveMcpConfig) {
+        btnSaveMcpConfig.addEventListener('click', function () {
+          var enabled = mcpServerEnabledEl.checked;
+          var port = parseInt(mcpServerPortEl.value, 10);
+          if (isNaN(port) || port < 1024 || port > 65535) {
+            _showToast(Homey.__('settings.mcp_server.error_invalid_port'), 'error');
+            mcpServerPortEl.focus();
+            return;
+          }
+          var accessMode = mcpServerAccessModeEl.value || 'full';
+          var homeName = mcpServerHomeNameEl ? mcpServerHomeNameEl.value.trim() : '';
+          var isPrimaryHome = mcpServerIsPrimaryHomeEl ? Boolean(mcpServerIsPrimaryHomeEl.checked) : false;
+
+          _setSettingsSequence([
+            ['mcp_server_port', port],
+            ['mcp_server_access_mode', accessMode],
+            ['mcp_server_home_name', homeName],
+            ['mcp_server_is_primary_home', isPrimaryHome],
+            ['mcp_server_enabled', enabled]
+          ], function (err) {
+            if (err) {
+              _showToast(Homey.__('settings.common.error_generic'), 'error');
+              return;
+            }
+            _showToast(Homey.__('settings.mcp_server.msg_saved'), 'success');
+            setTimeout(function () {
+              _loadMcpServerStatus(false);
+            }, 250);
+          });
+        });
+      }
+
+      if (btnToggleMcpToken) {
+        btnToggleMcpToken.addEventListener('click', function () {
+          var isHidden = mcpServerTokenEl.type === 'password';
+          mcpServerTokenEl.type = isHidden ? 'text' : 'password';
+          btnToggleMcpToken.textContent = Homey.__(
+            isHidden ? 'settings.mcp_server.btn_hide' : 'settings.mcp_server.btn_show'
+          );
+        });
+      }
+
+      if (btnCopyMcpToken) {
+        btnCopyMcpToken.addEventListener('click', function () {
+          _copyToClipboard(mcpServerTokenEl.value);
+        });
+      }
+      if (btnCopyLanUrl) {
+        btnCopyLanUrl.addEventListener('click', function () {
+          _copyToClipboard(mcpLanUrlEl.value);
+        });
+      }
+      if (btnCopyCloudUrl) {
+        btnCopyCloudUrl.addEventListener('click', function () {
+          _copyToClipboard(mcpCloudUrlEl.value);
+        });
+      }
+
+      if (btnRegenerateMcpToken) {
+        btnRegenerateMcpToken.addEventListener('click', function () {
+          _showConfirm(Homey.__('settings.mcp_server.confirm_regenerate'), function (err, confirmed) {
+            if (err || !confirmed) return;
+            Homey.api('POST', '/mcp-server/regenerate-token', null, function (apiErr, res) {
+              if (apiErr || !res || !res.success) {
+                _showToast((res && res.error) || Homey.__('settings.common.unknown_error'), 'error');
+                return;
+              }
+              _showToast(Homey.__('settings.mcp_server.msg_regenerated'), 'success');
+              _loadMcpServerStatus(false);
+            });
+          });
+        });
+      }
 
     }
   </script>

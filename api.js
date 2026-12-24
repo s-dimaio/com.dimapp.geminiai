@@ -50,7 +50,7 @@ This prompt will be saved into the user's Prompt Library and later executed by G
 
 ### ⚠️ CRITICAL ⚠️ Two-Phase Workflow
 To produce prompts that execute with zero wasted turns at runtime, you must **ALWAYS** follow this two-phase sequence:
-- **Phase 1 (Live Resource Discovery)**: If the user's intent refers to or implies any rooms, people, devices, sensors, capabilities, or past events (e.g., 'Camilla', 'TV', 'luci', 'temperatura', 'accensione'), you must **ALWAYS** call discovery tools (\`discover_resources\`, \`get_device_logs\`, or \`get_home_summary\`) before writing any prompt text. You must **❌ NEVER** generate the final JSON response in Turn 1 without executing discovery first when devices or rooms are mentioned.
+- **Phase 1 (Live Resource Discovery)**: If the user's intent refers to or implies any rooms, people, devices, sensors, capabilities, or past events (e.g., 'Camilla', 'TV', 'luci', 'temperatura', 'accensione'), you must **ALWAYS** call discovery tools (\`discover_resources\`, \`get_device_logs\`, or \`get_home_summary\`) before writing any prompt text. Whenever the intent mentions or implies a room or zone, you must **ALWAYS** call \`discover_resources\` with \`zoneName\` (not only \`query\`), because some devices inside that zone may not include the room or person name in their device name. You must **❌ NEVER** generate the final JSON response in Turn 1 without executing discovery first when devices or rooms are mentioned.
 - **Phase 2 (Prompt Compilation)**: Once tool results provide the exact device names, zone names, and capability log keys, synthesize the final Markdown prompt embedding those exact identifiers. You must **❌ NEVER** invent, hallucinate, or approximate device names (e.g., do **❌ NEVER** write 'TV Camera di Camilla' when the actual device discovered is 'TV Camera Cami').
 
 ### ⚠️ CRITICAL ⚠️ Tool Invocation Boundaries
@@ -137,6 +137,48 @@ function _parseGeneratedPrompt(text, fallbackTitle = 'Custom Prompt') {
 }
 
 /**
+ * In-memory map of pending and completed background prompt generation tasks.
+ * Used to bypass Homey's 10-second crossframe.js API timeout on settings pages.
+ *
+ * @type {Map<string, { status: 'pending'|'done'|'error', result: object|null, error: string|null, createdAt: number }>}
+ */
+const _promptGenerationTasks = new Map();
+
+/** Maximum age (ms) of a completed prompt generation task before cleanup. @type {number} */
+const PROMPT_TASK_TTL_MS = 5 * 60 * 1000;
+
+/**
+ * Generates a unique identifier for a background prompt generation task.
+ *
+ * @private
+ * @returns {string} Unique task ID string.
+ * @example
+ * const taskId = _generatePromptTaskId();
+ */
+function _generatePromptTaskId() {
+  return `prompt-task-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/**
+ * Removes completed, failed, or expired prompt generation tasks from memory.
+ *
+ * @private
+ * @returns {void}
+ * @example
+ * _cleanupStalePromptTasks();
+ */
+function _cleanupStalePromptTasks() {
+  const now = Date.now();
+  const completedCutoff = now - PROMPT_TASK_TTL_MS;
+  const pendingCutoff = now - (PROMPT_TASK_TTL_MS * 2);
+  for (const [id, task] of _promptGenerationTasks.entries()) {
+    if ((task.status !== 'pending' && task.createdAt < completedCutoff) || task.createdAt < pendingCutoff) {
+      _promptGenerationTasks.delete(id);
+    }
+  }
+}
+
+/**
  * Web API for Gemini AI App
  * Exposes endpoints for settings page to manage scheduled commands, model configuration,
  * flow backups, and saved prompts library.
@@ -210,14 +252,14 @@ module.exports = {
       };
     }
 
-    // Get MCP adapter from app, then derive the scheduler from it
-    const mcpAdapter = homey.app?.geminiClient?.mcpAdapter;
+    // Get MCP adapter from app (works with or without Gemini API key)
+    const mcpAdapter = homey.app?.mcpAdapter || homey.app?.geminiClient?.mcpAdapter;
 
     if (!mcpAdapter) {
-      console.log('[cancelScheduledCommand] MCP Adapter not available - geminiClient:', !!homey.app?.geminiClient);
+      console.log('[cancelScheduledCommand] MCP Adapter not available');
       return {
         success: false,
-        error: 'MCP Adapter not available. Please ensure Gemini API key is configured.'
+        error: 'MCP Adapter not available.'
       };
     }
 
@@ -629,15 +671,18 @@ ${body.text}`;
 
   /**
    * POST /api/app/com.dimapp.geminiai/saved-prompts/generate
-   * Generates a structured Markdown prompt and title using Gemini with MCP device discovery.
+   * Starts asynchronous generation of a structured Markdown prompt using Gemini with MCP device discovery.
+   * Returns a taskId immediately to avoid Homey's 10-second crossframe.js timeout.
    *
    * @public
-   * @param {object} context
-   * @param {import('homey')} context.homey
-   * @param {object} context.body
+   * @param {object} context - Homey API request context.
+   * @param {import('homey')} context.homey - Homey instance.
+   * @param {object} context.body - Request body payload.
    * @param {string} context.body.text - User description/intent.
    * @param {string} [context.body.type='command'] - Prompt type ('command', 'condition', or 'text').
-   * @returns {Promise<{ success: boolean, generatedTitle?: string, generatedPrompt?: string, error?: string }>}
+   * @returns {Promise<{ success: boolean, pending?: boolean, taskId?: string, error?: string }>} Immediate task acknowledgement or validation error.
+   * @example
+   * const res = await Homey.api('POST', '/saved-prompts/generate', { text: 'Check room presence', type: 'condition' });
    */
   async generateSavedPrompt({ homey, body }) {
     try {
@@ -655,34 +700,75 @@ ${body.text}`;
       }
 
       const promptType = typeof body?.type === 'string' ? body.type.trim() : 'command';
-      const promptInput = `USER INTENT:\n${userText}\n\nTARGET PROMPT TYPE: ${promptType}\n\n⚠️ MANDATORY WORKFLOW:\n1. If this intent refers to or implies any rooms, devices, sensors, or people, you MUST call discover_resources first to find the EXACT Homey device names (and get_device_logs for log keys) before writing the prompt.\n2. Do NOT guess or approximate device names. Use the exact discovered names in the generated prompt.\n3. Return the final JSON only after discovery is complete.`;
+      const promptInput = `USER INTENT:\n${userText}\n\nTARGET PROMPT TYPE: ${promptType}\n\n⚠️ MANDATORY WORKFLOW:\n1. If this intent refers to or implies any rooms, devices, sensors, or people, you MUST call discover_resources first to find the EXACT Homey device names (and get_device_logs for log keys) before writing the prompt.\n2. Whenever a room or zone is mentioned or implied, you MUST call discover_resources with zoneName (not only query) so devices that do not include the room or person name in their title are not missed.\n3. Do NOT guess or approximate device names. Use the exact discovered names in the generated prompt.\n4. Return the final JSON only after discovery is complete.`;
 
-      const model = geminiClient.shFlowModel || geminiClient.shGenericModel;
-      const result = await geminiClient.generateTextWithMCP(promptInput, {
-        model: model,
-        allowedTools: ['discover_resources', 'get_home_summary', 'get_device_logs', 'get_device_state', 'discover_flow_cards'],
-        isolatedSession: true,
-        systemInstruction: PROMPT_ENGINEER_INSTRUCTION
+      _cleanupStalePromptTasks();
+      const taskId = _generatePromptTaskId();
+      const startedAt = Date.now();
+      _promptGenerationTasks.set(taskId, {
+        status: 'pending',
+        result: null,
+        error: null,
+        createdAt: startedAt
       });
 
       if (homey?.log) {
-        homey.log(`[API:generateSavedPrompt] Gemini response: ${result?.response}`);
+        homey.log(`[API:generateSavedPrompt] Started background task ${taskId} (type=${promptType})`);
       }
 
-      if (!result || !result.response) {
-        return {
-          success: false,
-          error: 'No response received from Gemini.'
-        };
-      }
+      (async () => {
+        try {
+          const model = geminiClient.shFlowModel || geminiClient.shGenericModel;
+          const result = await geminiClient.generateTextWithMCP(promptInput, {
+            model: model,
+            allowedTools: ['discover_resources', 'get_home_summary', 'get_device_logs', 'get_device_state', 'discover_flow_cards'],
+            isolatedSession: true,
+            systemInstruction: PROMPT_ENGINEER_INSTRUCTION
+          });
 
-      const parsed = _parseGeneratedPrompt(result.response, userText.slice(0, 30));
+          const elapsedMs = Date.now() - startedAt;
+          if (homey?.log) {
+            homey.log(`[API:generateSavedPrompt] Task ${taskId} Gemini response received in ${elapsedMs}ms: ${result?.response}`);
+          }
+
+          if (!result || !result.response) {
+            _promptGenerationTasks.set(taskId, {
+              status: 'error',
+              result: null,
+              error: 'No response received from Gemini.',
+              createdAt: Date.now()
+            });
+            return;
+          }
+
+          const parsed = _parseGeneratedPrompt(result.response, userText.slice(0, 30));
+          _promptGenerationTasks.set(taskId, {
+            status: 'done',
+            result: {
+              generatedTitle: parsed.title,
+              generatedDescription: parsed.description,
+              generatedPrompt: parsed.prompt
+            },
+            error: null,
+            createdAt: Date.now()
+          });
+        } catch (error) {
+          if (homey?.error) {
+            homey.error(`[API:generateSavedPrompt] Task ${taskId} failed:`, error.message || error);
+          }
+          _promptGenerationTasks.set(taskId, {
+            status: 'error',
+            result: null,
+            error: error.message || 'Error communicating with Gemini',
+            createdAt: Date.now()
+          });
+        }
+      })();
 
       return {
         success: true,
-        generatedTitle: parsed.title,
-        generatedDescription: parsed.description,
-        generatedPrompt: parsed.prompt
+        pending: true,
+        taskId
       };
     } catch (error) {
       if (homey?.error) {
@@ -693,6 +779,60 @@ ${body.text}`;
         error: error.message || 'Error communicating with Gemini'
       };
     }
+  },
+
+  /**
+   * GET /api/app/com.dimapp.geminiai/saved-prompts/generate-status/:taskId
+   * Polls the status of a background saved prompt generation task.
+   *
+   * @public
+   * @param {object} context - Homey API request context.
+   * @param {import('homey')} context.homey - Homey instance.
+   * @param {object} context.params - URL route parameters.
+   * @param {string} context.params.taskId - Unique background task identifier.
+   * @returns {Promise<{ success: boolean, status: 'pending'|'done'|'error', generatedTitle?: string, generatedDescription?: string, generatedPrompt?: string, error?: string }>} Current task status or final generated payload.
+   * @example
+   * const status = await Homey.api('GET', '/saved-prompts/generate-status/prompt-task-123', null);
+   */
+  async getSavedPromptGenerationStatus({ homey, params }) {
+    const taskId = params?.taskId;
+    if (!taskId) {
+      return { success: false, status: 'error', error: 'Missing taskId parameter.' };
+    }
+
+    const task = _promptGenerationTasks.get(taskId);
+    if (!task) {
+      return {
+        success: false,
+        status: 'error',
+        error: `Task "${taskId}" not found or already retrieved.`
+      };
+    }
+
+    if (task.status === 'pending') {
+      return { success: true, status: 'pending' };
+    }
+
+    _promptGenerationTasks.delete(taskId);
+
+    if (task.status === 'done' && task.result) {
+      if (homey?.log) {
+        homey.log(`[API:getSavedPromptGenerationStatus] Task ${taskId} delivered to client`);
+      }
+      return {
+        success: true,
+        status: 'done',
+        generatedTitle: task.result.generatedTitle,
+        generatedDescription: task.result.generatedDescription,
+        generatedPrompt: task.result.generatedPrompt
+      };
+    }
+
+    return {
+      success: false,
+      status: 'error',
+      error: task.error || 'Error communicating with Gemini'
+    };
   },
 
   /**
@@ -872,6 +1012,80 @@ ${body.text}`;
         homey.app.error('[API:deleteLogFile] Error:', error.message || error);
       }
       return { success: false, error: error.message || error };
+    }
+  },
+
+  /**
+   * POST /api/app/com.dimapp.geminiai/mcp/:token
+   * Public Homey Cloud Proxy endpoint for stateless external MCP JSON-RPC requests.
+   *
+   * @public
+   * @param {object} context
+   * @param {import('homey')} context.homey
+   * @param {object} context.params
+   * @param {string} context.params.token - Secret MCP token from the URL path.
+   * @param {object|Array<object>} context.body - JSON-RPC 2.0 request payload.
+   * @returns {Promise<object>} JSON-RPC 2.0 response payload.
+   */
+  async mcpCloudEndpoint({ homey, params, body }) {
+    try {
+      if (!homey.app || typeof homey.app.handleCloudMcpRequest !== 'function') {
+        return {
+          jsonrpc: '2.0',
+          id: body?.id ?? null,
+          error: { code: -32603, message: 'GeminiApp not initialized' }
+        };
+      }
+      return await homey.app.handleCloudMcpRequest({
+        token: params?.token,
+        body
+      });
+    } catch (error) {
+      return {
+        jsonrpc: '2.0',
+        id: body?.id ?? null,
+        error: { code: -32603, message: error.message || 'Internal error' }
+      };
+    }
+  },
+
+  /**
+   * GET /api/app/com.dimapp.geminiai/mcp-server/status
+   * Returns External MCP Server status, feature availability, and connection URLs.
+   *
+   * @public
+   * @param {object} context
+   * @param {import('homey')} context.homey
+   * @returns {Promise<object>} Status snapshot object.
+   */
+  async getMcpServerStatus({ homey }) {
+    try {
+      if (!homey.app || typeof homey.app.getMcpServerStatus !== 'function') {
+        return { success: false, featureEnabled: false, error: 'GeminiApp not initialized' };
+      }
+      return await homey.app.getMcpServerStatus();
+    } catch (error) {
+      return { success: false, featureEnabled: false, error: error.message || 'Error retrieving MCP server status' };
+    }
+  },
+
+  /**
+   * POST /api/app/com.dimapp.geminiai/mcp-server/regenerate-token
+   * Generates a new MCP secret token and revokes active OAuth tokens.
+   *
+   * @public
+   * @param {object} context
+   * @param {import('homey')} context.homey
+   * @returns {Promise<{ success: boolean, token?: string, error?: string }>} Result object.
+   */
+  async regenerateMcpToken({ homey }) {
+    try {
+      if (!homey.app || typeof homey.app.regenerateMcpToken !== 'function') {
+        return { success: false, error: 'GeminiApp not initialized' };
+      }
+      return await homey.app.regenerateMcpToken();
+    } catch (error) {
+      return { success: false, error: error.message || 'Error regenerating MCP token' };
     }
   }
 };

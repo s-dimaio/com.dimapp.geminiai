@@ -1,8 +1,18 @@
 'use strict';
 
 const Homey = require('homey');
+const crypto = require('crypto');
 const { Readable } = require('stream');
 const { GeminiClient } = require('./lib/GeminiClient');
+const { HomeyMCPAdapter } = require('./lib/HomeyMCPAdapter');
+const { MCPProtocolHandler } = require('./lib/mcp/MCPProtocolHandler');
+const { MCPHttpServer } = require('./lib/mcp/MCPHttpServer');
+const {
+  isMcpFeatureEnabled,
+  SETTINGS_KEYS,
+  normalizePort,
+  normalizeAccessMode
+} = require('./lib/mcp/MCPFeatureConfig');
 const ModelConfig = require('./lib/ModelConfig');
 const { PromptManager } = require('./lib/managers/PromptManager');
 const LogManager = require('./lib/LogManager');
@@ -53,18 +63,33 @@ module.exports = class GeminiApp extends Homey.App {
   }
 
   /**
+   * Exposes the shared HomeyMCPAdapter singleton for Web API, GeminiClient, and External MCP Server.
+   *
+   * @public
+   * @type {HomeyMCPAdapter}
+   */
+  get mcpAdapter() {
+    if (!this._mcpAdapter) {
+      this._mcpAdapter = new HomeyMCPAdapter(this.homey);
+    }
+    return this._mcpAdapter;
+  }
+
+  /**
    * Exposes the FlowManager instance for Web API endpoints and backup management.
-   * Lazily instantiates a standalone HomeyMCPAdapter if GeminiClient is not yet initialized.
+   * Reuses the shared HomeyMCPAdapter singleton when initialized.
    *
    * @public
    * @type {import('./lib/managers/FlowManager')}
    */
   get flowManager() {
+    if (this._mcpAdapter?.flowManager) {
+      return this._mcpAdapter.flowManager;
+    }
     if (this.geminiClient?.mcpAdapter?.flowManager) {
       return this.geminiClient.mcpAdapter.flowManager;
     }
     if (!this._standaloneFlowManager) {
-      const { HomeyMCPAdapter } = require('./lib/HomeyMCPAdapter');
       this._standaloneMcpAdapter = new HomeyMCPAdapter(this.homey);
       this._standaloneFlowManager = this._standaloneMcpAdapter.flowManager;
     }
@@ -87,12 +112,20 @@ module.exports = class GeminiApp extends Homey.App {
     // Initialize PromptManager
     this._promptManager = new PromptManager(this.homey);
 
+    // Initialize shared HomeyMCPAdapter singleton (available even without Gemini API key)
+    this._mcpAdapter = new HomeyMCPAdapter(this.homey);
+
     // Initialize the GeminiClient once at startup
     this.initializeGeminiClient();
 
     // Restore scheduled commands after restart
-    if (this.geminiClient && this.geminiClient.mcpAdapter) {
-      await this.geminiClient.mcpAdapter.restoreScheduledCommands();
+    await this._mcpAdapter.restoreScheduledCommands();
+
+    // Initialize External MCP Server only when enabled by central feature gate
+    if (isMcpFeatureEnabled()) {
+      await this._initializeMcpServer();
+    } else {
+      this.log('[onInit] External MCP Server feature is DISABLED by configuration');
     }
 
     // Listen for settings changes to re-initialize the client.
@@ -102,6 +135,14 @@ module.exports = class GeminiApp extends Homey.App {
       if (key === 'debug_logging_enabled') {
         const isEnabled = Boolean(this.homey.settings.get('debug_logging_enabled'));
         this._logManager.setDebugEnabled(isEnabled);
+        return;
+      }
+      if (key && key.startsWith('mcp_server_')) {
+        if (isMcpFeatureEnabled()) {
+          this._reconcileMcpServerState(key).catch((err) => {
+            this.error('[settingsListener] Error reconciling MCP Server state:', err.message);
+          });
+        }
         return;
       }
       if (key === 'gemini_api_key' || key === 'gemini_model' || key === 'gemini_model_chat' || key === 'gemini_model_sh_generic' || key === 'gemini_model_sh_flow' || key === 'gemini_custom_instructions' || key === 'gemini_enable_google_search' || key === 'gemini_include_hidden_grouped' || key === 'gemini_auto_document_flows') {
@@ -160,6 +201,7 @@ module.exports = class GeminiApp extends Homey.App {
 
     this.geminiClient = new GeminiClient(apiKey, {
       homey: this.homey,
+      mcpAdapter: this.mcpAdapter,
       shGenericModel: shGenericModel,
       shFlowModel: shFlowModel,
       chatModel: chatModel,
@@ -183,8 +225,17 @@ module.exports = class GeminiApp extends Homey.App {
       this._settingsListener = null;
     }
 
-    // Cleanup scheduler interval if MCP adapter exists
-    if (this.geminiClient && this.geminiClient.mcpAdapter) {
+    // Stop External MCP HTTP server if running
+    if (this._mcpServer) {
+      await this._mcpServer.stop();
+      this._mcpServer = null;
+    }
+
+    // Cleanup scheduler timers and HomeyAPI resources
+    if (this._mcpAdapter) {
+      await this._mcpAdapter.cleanup();
+      this._mcpAdapter = null;
+    } else if (this.geminiClient && this.geminiClient.mcpAdapter) {
       await this.geminiClient.mcpAdapter.cleanup();
     }
 
@@ -727,6 +778,290 @@ module.exports = class GeminiApp extends Homey.App {
         return this.handleFlowError('[evaluateMcpCommandConditionCard]', error);
       }
     });
+  }
+
+  // ── External MCP Server Integration ─────────────────────────────────────────
+
+  /**
+   * Handles incoming JSON-RPC MCP requests routed via the Homey Cloud Proxy API endpoint.
+   * Enforces the central feature gate, user enable toggle, and constant-time token validation.
+   *
+   * @public
+   * @param {object} params - Request wrapper from Web API.
+   * @param {string} params.token - Path token supplied in `/mcp/:token`.
+   * @param {object|Array<object>} params.body - Parsed JSON-RPC 2.0 payload or batch.
+   * @returns {Promise<object>} JSON-RPC 2.0 response payload, or `{ ok: true }` for notifications.
+   * @example
+   * const reply = await homey.app.handleCloudMcpRequest({ token, body });
+   */
+  async handleCloudMcpRequest({ token, body }) {
+    const requestId = (body && !Array.isArray(body) && body.id !== undefined) ? body.id : null;
+
+    if (!isMcpFeatureEnabled()) {
+      return {
+        jsonrpc: '2.0',
+        id: requestId,
+        error: { code: -32000, message: 'External MCP Server feature is not enabled.' }
+      };
+    }
+
+    if (this.homey.settings.get(SETTINGS_KEYS.ENABLED) !== true) {
+      return {
+        jsonrpc: '2.0',
+        id: requestId,
+        error: { code: -32000, message: 'External MCP Server is disabled in app settings.' }
+      };
+    }
+
+    const storedToken = this.homey.settings.get(SETTINGS_KEYS.TOKEN);
+    const isMasterMatch = this._constantTimeEqual(token, storedToken);
+    const isOAuthMatch = Boolean(this._mcpServer?.oauthProvider?.validateAccessToken(token));
+
+    if (!isMasterMatch && !isOAuthMatch) {
+      this.log('[handleCloudMcpRequest] Rejected unauthorized cloud MCP request');
+      return {
+        jsonrpc: '2.0',
+        id: requestId,
+        error: { code: -32001, message: 'Unauthorized: invalid MCP token' }
+      };
+    }
+
+    if (!this._mcpProtocolHandler) {
+      this._mcpProtocolHandler = new MCPProtocolHandler(this.homey, this.mcpAdapter);
+    }
+
+    if (Array.isArray(body)) {
+      const responses = [];
+      for (const item of body) {
+        const res = await this._mcpProtocolHandler.handleMessage(item, { transport: 'cloud' });
+        if (res !== null) {
+          responses.push(res);
+        }
+      }
+      return responses.length > 0 ? responses : { ok: true };
+    }
+
+    const result = await this._mcpProtocolHandler.handleMessage(body, { transport: 'cloud' });
+    return result === null ? { ok: true } : result;
+  }
+
+  /**
+   * Returns current External MCP Server status, configuration, and connection URLs
+   * for the settings dashboard. When the feature flag is disabled, returns
+   * `{ success: true, featureEnabled: false, enabled: false, running: false }`.
+   *
+   * @public
+   * @returns {Promise<object>} MCP Server status snapshot.
+   * @example
+   * const status = await homey.app.getMcpServerStatus();
+   */
+  async getMcpServerStatus() {
+    if (!isMcpFeatureEnabled()) {
+      return {
+        success: true,
+        featureEnabled: false,
+        enabled: false,
+        running: false
+      };
+    }
+
+    const enabled = this.homey.settings.get(SETTINGS_KEYS.ENABLED) === true;
+    const configuredPort = normalizePort(this.homey.settings.get(SETTINGS_KEYS.PORT));
+    const accessMode = normalizeAccessMode(this.homey.settings.get(SETTINGS_KEYS.ACCESS_MODE));
+    const token = this._ensureMcpToken();
+
+    let localIp = '<homey-ip>';
+    try {
+      const rawLocal = await this.homey.cloud.getLocalAddress();
+      if (rawLocal && typeof rawLocal === 'string') {
+        localIp = rawLocal.split(':')[0];
+      }
+    } catch (err) {
+      this.error('[getMcpServerStatus] Could not determine local IP:', err.message);
+    }
+
+    let cloudId = '<cloud-id>';
+    try {
+      const id = await this.homey.cloud.getHomeyId();
+      if (id) {
+        cloudId = id;
+      }
+    } catch (err) {
+      this.error('[getMcpServerStatus] Could not determine Homey Cloud ID:', err.message);
+    }
+
+    const appId = this.homey?.manifest?.id || this.id || 'com.dimapp.geminiai';
+    const activePort = (this._mcpServer && this._mcpServer.isRunning())
+      ? this._mcpServer.getPort()
+      : configuredPort;
+    const homeIdentity = this.mcpAdapter ? await this.mcpAdapter.getHomeIdentity() : {
+      homeName: 'Homey Pro',
+      configuredHomeName: '',
+      detectedHomeName: '',
+      isPrimaryHome: false,
+      serverSlug: 'homey-pro'
+    };
+
+    return {
+      success: true,
+      featureEnabled: true,
+      enabled,
+      running: Boolean(this._mcpServer && this._mcpServer.isRunning()),
+      port: activePort,
+      configuredPort,
+      accessMode,
+      homeName: homeIdentity.homeName,
+      configuredHomeName: homeIdentity.configuredHomeName,
+      detectedHomeName: homeIdentity.detectedHomeName,
+      isPrimaryHome: homeIdentity.isPrimaryHome,
+      serverSlug: homeIdentity.serverSlug,
+      token,
+      localIp,
+      cloudId,
+      lanUrl: `http://${localIp}:${activePort}/mcp`,
+      lanTokenUrl: `http://${localIp}:${activePort}/mcp/${token}`,
+      cloudUrl: `https://${cloudId}.connect.athom.com/api/app/${appId}/mcp/${token}`,
+      lastError: this._mcpServer ? this._mcpServer.getLastError() : null,
+      stats: this._mcpServer ? this._mcpServer.getStats() : { requestsServed: 0, startedAt: null, activeSessions: 0, sseClients: 0 }
+    };
+  }
+
+  /**
+   * Generates a new 256-bit cryptographic MCP secret token and revokes all active OAuth tokens.
+   *
+   * @public
+   * @returns {Promise<{ success: boolean, token?: string, error?: string }>} New token result.
+   * @example
+   * const res = await homey.app.regenerateMcpToken();
+   */
+  async regenerateMcpToken() {
+    if (!isMcpFeatureEnabled()) {
+      return {
+        success: false,
+        error: 'MCP Server feature is not enabled.'
+      };
+    }
+
+    const newToken = crypto.randomBytes(32).toString('hex');
+    this.homey.settings.set(SETTINGS_KEYS.TOKEN, newToken);
+
+    if (this._mcpServer) {
+      this._mcpServer.revokeOAuthTokens();
+    }
+
+    this.log(`[regenerateMcpToken] Regenerated MCP secret token (***${newToken.slice(-4)})`);
+    return {
+      success: true,
+      token: newToken
+    };
+  }
+
+  /**
+   * Initializes the MCP protocol handler and HTTP server according to persisted settings.
+   *
+   * @private
+   * @returns {Promise<void>}
+   */
+  async _initializeMcpServer() {
+    this._mcpProtocolHandler = new MCPProtocolHandler(this.homey, this.mcpAdapter);
+    this._mcpServer = new MCPHttpServer(this.homey, this._mcpProtocolHandler);
+
+    const isEnabled = this.homey.settings.get(SETTINGS_KEYS.ENABLED) === true;
+    const port = normalizePort(this.homey.settings.get(SETTINGS_KEYS.PORT));
+    const accessMode = normalizeAccessMode(this.homey.settings.get(SETTINGS_KEYS.ACCESS_MODE));
+
+    this.log(`[MCPServer:init] External MCP Server is currently ${isEnabled ? `ENABLED (port: ${port}, mode: ${accessMode})` : 'DISABLED in app settings'}`);
+
+    if (isEnabled) {
+      this._ensureMcpToken();
+      await this._mcpServer.start(port);
+    }
+  }
+
+  /**
+   * Reconciles HTTP server lifecycle and SSE notifications when MCP settings change.
+   *
+   * @private
+   * @param {string} changedKey - Settings key that changed.
+   * @returns {Promise<void>}
+   */
+  async _reconcileMcpServerState(changedKey) {
+    if (!this._mcpProtocolHandler) {
+      this._mcpProtocolHandler = new MCPProtocolHandler(this.homey, this.mcpAdapter);
+    }
+    if (!this._mcpServer) {
+      this._mcpServer = new MCPHttpServer(this.homey, this._mcpProtocolHandler);
+    }
+
+    if (changedKey === SETTINGS_KEYS.HOME_NAME || changedKey === SETTINGS_KEYS.IS_PRIMARY_HOME) {
+      const homeIdentity = this.mcpAdapter ? await this.mcpAdapter.getHomeIdentity(true) : null;
+      this.log(`[MCPServer:config] Home identity updated (name=${homeIdentity?.homeName || 'Homey Pro'}, primary=${Boolean(homeIdentity?.isPrimaryHome)})`);
+      return;
+    }
+
+    if (changedKey === SETTINGS_KEYS.ACCESS_MODE) {
+      const accessMode = normalizeAccessMode(this.homey.settings.get(SETTINGS_KEYS.ACCESS_MODE));
+      this.log(`[MCPServer:config] Access mode updated to: ${accessMode}`);
+      if (this._mcpServer.isRunning()) {
+        this._mcpServer.notifyToolsListChanged();
+      }
+      return;
+    }
+
+    if (changedKey === SETTINGS_KEYS.ENABLED || changedKey === SETTINGS_KEYS.PORT) {
+      const enabled = this.homey.settings.get(SETTINGS_KEYS.ENABLED) === true;
+      const targetPort = normalizePort(this.homey.settings.get(SETTINGS_KEYS.PORT));
+      this.log(`[MCPServer:config] External MCP Server state changed: ${enabled ? `ENABLED (port: ${targetPort})` : 'DISABLED'}`);
+
+      if (!enabled) {
+        if (this._mcpServer.isRunning()) {
+          await this._mcpServer.stop();
+        }
+        return;
+      }
+
+      this._ensureMcpToken();
+      if (!this._mcpServer.isRunning() || this._mcpServer.getPort() !== targetPort) {
+        await this._mcpServer.start(targetPort);
+      }
+    }
+  }
+
+  /**
+   * Returns the stored MCP secret token, generating a 256-bit token if missing.
+   * Must only be called when the MCP Server feature flag is enabled.
+   *
+   * @private
+   * @returns {string} Active 64-character hex secret token.
+   */
+  _ensureMcpToken() {
+    let token = this.homey.settings.get(SETTINGS_KEYS.TOKEN);
+    if (typeof token !== 'string' || token.trim().length < 16) {
+      token = crypto.randomBytes(32).toString('hex');
+      this.homey.settings.set(SETTINGS_KEYS.TOKEN, token);
+      this.log(`[GeminiApp:_ensureMcpToken] Generated new MCP secret token (***${token.slice(-4)})`);
+    }
+    return token;
+  }
+
+  /**
+   * Performs constant-time string equality comparison for secret token checks.
+   *
+   * @private
+   * @param {string} candidate - Candidate token string.
+   * @param {string} expected - Stored secret token string.
+   * @returns {boolean} `true` if strings match exactly.
+   */
+  _constantTimeEqual(candidate, expected) {
+    if (typeof candidate !== 'string' || typeof expected !== 'string') {
+      return false;
+    }
+    const bufA = Buffer.from(candidate, 'utf8');
+    const bufB = Buffer.from(expected, 'utf8');
+    if (bufA.length !== bufB.length || bufA.length === 0) {
+      return false;
+    }
+    return crypto.timingSafeEqual(bufA, bufB);
   }
 
 };

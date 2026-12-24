@@ -230,5 +230,9 @@
   "3.4.4": {
     "en": "General improvements.",
     "it": "Miglioramenti generali."
+  },
+  "3.5.0": {
+    "en": "(i) Added the External MCP Server section in app settings to connect your Homey Pro to external AI assistants (such as Claude, ChatGPT, and Antigravity), both remotely and on your local network, with configurable permission levels; \n(ii) Added multi-home support with customizable home name (pre-filled with your Homey Pro name) and primary home option so assistants can clearly distinguish between multiple hubs; \n(iii) Added a step-by-step setup guide for connecting external AI assistants directly in the settings page; \n(iv) General improvements.",
+    "it": "(i) Aggiunta la sezione Server MCP Esterno nelle impostazioni per collegare Homey Pro ad assistenti IA esterni (come Claude, ChatGPT e Antigravity), sia da remoto sia sulla rete locale, con livelli di permesso configurabili; \n(ii) Aggiunto il supporto multi-casa con nome personalizzabile (precompilato con il nome assegnato a Homey Pro) e scelta della casa principale per distinguere facilmente più hub; \n(iii) Aggiunta una guida passo passo per configurare gli assistenti IA esterni direttamente nella pagina delle impostazioni; \n(iv) Miglioramenti generali."
   }
 }

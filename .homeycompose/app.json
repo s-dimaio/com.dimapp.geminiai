@@ -1,6 +1,6 @@
 {
   "id": "com.dimapp.geminiai",
-  "version": "3.4.4",
+  "version": "3.5.0",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "platforms": [
@@ -105,6 +105,10 @@
       "method": "POST",
       "path": "/saved-prompts/generate"
     },
+    "getSavedPromptGenerationStatus": {
+      "method": "GET",
+      "path": "/saved-prompts/generate-status/:taskId"
+    },
     "getLogStatus": {
       "method": "GET",
       "path": "/log/status"
@@ -120,6 +124,19 @@
     "deleteLogFile": {
       "method": "DELETE",
       "path": "/log/:index"
+    },
+    "mcpCloudEndpoint": {
+      "method": "POST",
+      "path": "/mcp/:token",
+      "public": true
+    },
+    "getMcpServerStatus": {
+      "method": "GET",
+      "path": "/mcp-server/status"
+    },
+    "regenerateMcpToken": {
+      "method": "POST",
+      "path": "/mcp-server/regenerate-token"
     }
   }
 }
